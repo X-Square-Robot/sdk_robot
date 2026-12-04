@@ -83,7 +83,7 @@ class ChassisController(threading.Thread):
 
         self.target_odom = None
         self.lock = threading.Lock()
-        self.running = False
+        self.stop_requested = threading.Event()
 
         # Control parameters
         self.max_linear_vel = 0.3  # m/s
@@ -98,18 +98,17 @@ class ChassisController(threading.Thread):
 
     def stop(self):
         """Stop thread"""
-        self.running = False
+        self.stop_requested.set()
+        self.join()
         # Stop chassis
         try:
-            self.robot.chassis.set_velocity(ChassisVelocity(vel_x=0, vel_y=0, vel_yaw=0))
+            self.robot.chassis.set_velocity(ChassisVelocity(vel_x=0, vel_y=0, vel_yaw=0), timeout=1.0)
         except:
             pass
 
     def run(self):
         """Thread main loop - high-frequency chassis control"""
-        self.running = True
-
-        while self.running:
+        while not self.stop_requested.is_set():
             try:
                 loop_start = time.time()
 
@@ -119,10 +118,10 @@ class ChassisController(threading.Thread):
 
                 if target is None:
                     # No target, stop chassis
-                    self.robot.chassis.set_velocity(ChassisVelocity(vel_x=0, vel_y=0, vel_yaw=0))
+                    self.robot.chassis.set_velocity(ChassisVelocity(vel_x=0, vel_y=0, vel_yaw=0), timeout=1.0)
                 else:
                     # Get current position
-                    current_odom_msg = self.robot.chassis.get_odometry()
+                    current_odom_msg = self.robot.chassis.get_odometry(timeout=1.0)
 
                     # Extract current position
                     curr_x = current_odom_msg.pose.pose.position.x
@@ -172,7 +171,8 @@ class ChassisController(threading.Thread):
 
                     # Send velocity command
                     chassis_vel = ChassisVelocity(vel_x=vel_x, vel_y=vel_y, vel_yaw=vel_yaw)
-                    self.robot.chassis.set_velocity(chassis_vel)
+                    if not self.stop_requested.is_set():
+                        self.robot.chassis.set_velocity(chassis_vel, timeout=1.0)
 
                 # Control loop frequency
                 loop_time = time.time() - loop_start
@@ -184,43 +184,31 @@ class ChassisController(threading.Thread):
                 # Continue running on error to avoid thread crash
                 pass
 
+def require_command(result, name):
+    if not result.is_success:
+        raise RuntimeError(f"{name} failed ({result.error_code}): {result.error_message}")
+
+
 def control_grippers(robot, observation: dict):
-    """Control grippers
-    """
-    left_gripper_joint_states = observation.get('left_gripper_joint_states')
-    right_gripper_joint_states = observation.get('right_gripper_joint_states')
-    if left_gripper_joint_states and 'positions' in left_gripper_joint_states and right_gripper_joint_states and 'positions' in right_gripper_joint_states:
-        left_gripper_positions = filter_nan_values(left_gripper_joint_states['positions'])
-        right_gripper_positions = filter_nan_values(right_gripper_joint_states['positions'])
-        if left_gripper_positions and right_gripper_positions:
-            try:
-                if (left_gripper_positions[0] < 0.0):
-                    left_gripper_positions[0] = 0.0
-                robot.left_gripper.set_position(GripperPosition(position=left_gripper_positions[0]))
-            except Exception as e:
-                print(f"Warning: Left gripper control failed - {e}")
-            try:
-                if (right_gripper_positions[0] < 0.0):
-                    right_gripper_positions[0] = 0.0
-                robot.right_gripper.set_position(GripperPosition(position=right_gripper_positions[0]))
-            except Exception as e:
-                print(f"Warning: Right gripper control failed - {e}")
-    elif (robot.get_robot_model() == "quanta_x2"):
-        left_gripper_position = observation.get('left_gripper_position')
-        right_gripper_position = observation.get('right_gripper_position')
-        if left_gripper_position and right_gripper_position:
-            try:
-                position = left_gripper_position['position']
-                robot.left_gripper.set_position(GripperPosition(position=position))
-            except Exception as e:
-                print(f"Warning: Left gripper control failed - {e}")
-            try:
-                position = right_gripper_position['position']
-                robot.right_gripper.set_position(GripperPosition(position=position))
-            except Exception as e:
-                print(f"Warning: Right gripper control failed - {e}")
-    else:
+    """Replay each side using the representation present in the recording."""
+    if not any(observation.get(f"{side}_gripper_{field}")
+               for side in ("left", "right") for field in ("joint_states", "position")):
         print("Warning: No compatible gripper observations; skipping gripper control")
+        return
+    for side in ("left", "right"):
+        joint_state = observation.get(f"{side}_gripper_joint_states") or {}
+        positions = filter_nan_values(joint_state.get("positions") or [])
+        if positions:
+            position = max(0.0, positions[0])
+        else:
+            scalar = observation.get(f"{side}_gripper_position") or {}
+            position = scalar.get("position")
+            if position is None:
+                continue
+        if not math.isfinite(position):
+            raise ValueError(f"{side} gripper: non-finite position {position}")
+        gripper = getattr(robot, f"{side}_gripper")
+        require_command(gripper.set_position(GripperPosition(position=position)), f"{side} gripper")
 
 
 def replay_by_joint_positions(robot, episode_data: dict, playback_speed: float = 1.0):
@@ -243,7 +231,9 @@ def replay_by_joint_positions(robot, episode_data: dict, playback_speed: float =
     print("Replay mode: Joint position control")
     print("="*60)
 
-    enter_sdk_mode(robot)
+    if not episode_data.get("frames"):
+        raise ValueError("The episode has no frames")
+    require_command(enter_sdk_mode(robot), "Enter SDK mode")
 
     robot_model = robot.get_robot_model()
 
@@ -254,9 +244,7 @@ def replay_by_joint_positions(robot, episode_data: dict, playback_speed: float =
     )
     result = robot.robot_control.set_manipulator_control_mode(mode_param)
 
-    if not result.is_success:
-        print(f"✗ Failed to set control mode: {result.error_message}")
-        return
+    require_command(result, "Set manipulator control mode")
 
     print("✓ Control mode set successfully")
 
@@ -268,10 +256,7 @@ def replay_by_joint_positions(robot, episode_data: dict, playback_speed: float =
         chassis_mode = ChassisControlModeParam(mode=ChassisControlMode.VELOCITY)
         chassis_result = robot.chassis.set_control_mode(chassis_mode)
 
-        if not chassis_result.is_success:
-            print(f"Warning: Chassis control mode setting failed - {chassis_result.error_message}")
-        else:
-            print("✓ Chassis velocity control mode set successfully")
+        require_command(chassis_result, "Set chassis velocity control mode")
 
         # Start chassis control thread (100Hz high-frequency control)
         print("Starting chassis control thread...")
@@ -287,8 +272,8 @@ def replay_by_joint_positions(robot, episode_data: dict, playback_speed: float =
 
     start_time = time.time()
 
-    for i, frame in enumerate(frames):
-        try:
+    try:
+        for i, frame in enumerate(frames):
             # [Step 0] Update chassis target position (thread will continuously control)
             if chassis_controller is not None:
                 target_odom = frame['observation'].get('odometry')
@@ -305,8 +290,7 @@ def replay_by_joint_positions(robot, episode_data: dict, playback_speed: float =
                 if left_arm_positions:
                     left_joint_msg = JointPositions(positions=left_arm_positions)
                     left_result = robot.left_arm.set_joint_positions(left_joint_msg)
-                    if not left_result.is_success:
-                        print(f"Warning: Left arm control failed - {left_result.error_message}")
+                    require_command(left_result, "left arm")
 
             # Get right arm joint positions
             right_arm_joint_states = observation.get('right_arm_joint_states')
@@ -315,8 +299,7 @@ def replay_by_joint_positions(robot, episode_data: dict, playback_speed: float =
                 if right_arm_positions:
                     right_joint_msg = JointPositions(positions=right_arm_positions)
                     right_result = robot.right_arm.set_joint_positions(right_joint_msg)
-                    if not right_result.is_success:
-                        print(f"Warning: Right arm control failed - {right_result.error_message}")
+                    require_command(right_result, "right arm")
 
             # [Step 3] Control grippers
             control_grippers(robot, observation)
@@ -337,11 +320,8 @@ def replay_by_joint_positions(robot, episode_data: dict, playback_speed: float =
                 if waist_joint_states and 'positions' in waist_joint_states:
                     waist_positions = filter_nan_values(waist_joint_states['positions'])
                     if waist_positions:
-                        try:
-                            robot.waist.set_joint_positions(JointPositions(positions=waist_positions))
-                        except Exception as e:
-                            if i == 0:
-                                print(f"Warning: Waist control failed - {e}")
+                        result = robot.waist.set_joint_positions(JointPositions(positions=waist_positions))
+                        require_command(result, "waist joint positions")
             elif robot_model == "desktop":
                 pass  # Desktop has no lift/waist
 
@@ -385,17 +365,11 @@ def replay_by_joint_positions(robot, episode_data: dict, playback_speed: float =
                 if sleep_time > 0:
                     time.sleep(sleep_time)
 
-        except KeyboardInterrupt:
-            print("\n\nReplay interrupted by user")
-            break
-        except Exception as e:
-            print(f"\nWarning: Frame {i} processing failed: {e}")
-            continue
-
-    # Stop chassis control thread
-    if chassis_controller is not None:
-        chassis_controller.stop()
-        chassis_controller.join(timeout=1.0)
+    except Exception as exc:
+        raise RuntimeError(f"Frame {i + 1}/{total_frames}: {exc}") from exc
+    finally:
+        if chassis_controller is not None:
+            chassis_controller.stop()
 
     elapsed = time.time() - start_time
     print(f"\n\n✓ Replay completed! Time: {elapsed:.2f}s, Number of frames replayed: {i+1}")
@@ -423,7 +397,9 @@ def replay_by_end_pose(robot, episode_data: dict, playback_speed: float = 1.0):
     print("Replay mode: End pose control")
     print("="*60)
 
-    enter_sdk_mode(robot)
+    if not episode_data.get("frames"):
+        raise ValueError("The episode has no frames")
+    require_command(enter_sdk_mode(robot), "Enter SDK mode")
 
     robot_model = robot.get_robot_model()
 
@@ -434,9 +410,7 @@ def replay_by_end_pose(robot, episode_data: dict, playback_speed: float = 1.0):
     )
     result = robot.robot_control.set_manipulator_control_mode(mode_param)
 
-    if not result.is_success:
-        print(f"✗ Failed to set control mode: {result.error_message}")
-        return
+    require_command(result, "Set manipulator control mode")
 
     print("✓ Control mode set successfully")
 
@@ -448,10 +422,7 @@ def replay_by_end_pose(robot, episode_data: dict, playback_speed: float = 1.0):
         chassis_mode = ChassisControlModeParam(mode=ChassisControlMode.VELOCITY)
         chassis_result = robot.chassis.set_control_mode(chassis_mode)
 
-        if not chassis_result.is_success:
-            print(f"Warning: Chassis control mode setting failed - {chassis_result.error_message}")
-        else:
-            print("✓ Chassis velocity control mode set successfully")
+        require_command(chassis_result, "Set chassis velocity control mode")
 
         # Start chassis control thread (100Hz high frequency control)
         print("Starting chassis control thread...")
@@ -478,8 +449,8 @@ def replay_by_end_pose(robot, episode_data: dict, playback_speed: float = 1.0):
     start_time = time.time()
     valid_frames = 0
 
-    for i, frame in enumerate(frames):
-        try:
+    try:
+        for i, frame in enumerate(frames):
             # [Step 0] Update chassis target position (thread will continuously control)
             if chassis_controller is not None:
                 target_odom = frame['observation'].get('odometry')
@@ -519,9 +490,7 @@ def replay_by_end_pose(robot, episode_data: dict, playback_speed: float = 1.0):
                         orientation=waist_orientation
                     )
                     waist_result = robot.waist.set_end_pose(waist_pose_msg)
-                    if not waist_result.is_success:
-                        if i == 0:
-                            print(f"Warning: Waist end pose control failed - {waist_result.error_message}")
+                    require_command(waist_result, "waist end pose")
             elif robot_model == "desktop":
                 pass  # Desktop has no lift/waist
 
@@ -555,8 +524,7 @@ def replay_by_end_pose(robot, episode_data: dict, playback_speed: float = 1.0):
 
                 left_result = robot.left_arm.set_end_pose(left_pose_msg)
 
-                if not left_result.is_success:
-                    print(f"Warning: Left arm end pose control failed - {left_result.error_message}")
+                require_command(left_result, "left arm")
 
             # Send right arm end pose
             if right_end_pose and is_valid_pose(right_end_pose):
@@ -583,8 +551,7 @@ def replay_by_end_pose(robot, episode_data: dict, playback_speed: float = 1.0):
 
                 right_result = robot.right_arm.set_end_pose(right_pose_msg)
 
-                if not right_result.is_success:
-                    print(f"Warning: Right arm end pose control failed - {right_result.error_message}")
+                require_command(right_result, "right arm")
 
                 valid_frames += 1
 
@@ -630,17 +597,11 @@ def replay_by_end_pose(robot, episode_data: dict, playback_speed: float = 1.0):
                 if sleep_time > 0:
                     time.sleep(sleep_time)
 
-        except KeyboardInterrupt:
-            print("\n\nReplay interrupted by user")
-            break
-        except Exception as e:
-            print(f"\nWarning: Frame {i} processing failed: {e}")
-            continue
-
-    # Stop chassis control thread
-    if chassis_controller is not None:
-        chassis_controller.stop()
-        chassis_controller.join(timeout=1.0)
+    except Exception as exc:
+        raise RuntimeError(f"Frame {i + 1}/{total_frames}: {exc}") from exc
+    finally:
+        if chassis_controller is not None:
+            chassis_controller.stop()
 
     elapsed = time.time() - start_time
     print(f"\n\n✓ Replay completed! Time: {elapsed:.2f}s, Number of frames replayed: {i+1}")

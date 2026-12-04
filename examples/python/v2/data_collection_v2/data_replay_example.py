@@ -33,12 +33,13 @@ from x2robot.sdk import (
     RobotWorkMode,
 )
 
-
 try:
-    from ..replay_joint_limits import prepare_joint_commands
+    from ..data_collection.pose_timeline import PoseTimeline
+    from ..replay_joint_limits import DEFAULT_CONFIG, JointLimits, prepare_joint_commands
 except ImportError:
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-    from replay_joint_limits import prepare_joint_commands
+    from data_collection.pose_timeline import PoseTimeline
+    from replay_joint_limits import DEFAULT_CONFIG, JointLimits, prepare_joint_commands
 
 
 def require(result, operation):
@@ -225,7 +226,7 @@ def _arm(robot, side):
     return robot.left_arm_controller if side == "left" else robot.right_arm_controller
 
 
-def control_grippers(robot, observation, warnings=None):
+def control_grippers(robot, observation, command_limits, warnings=None):
     check = warnings.check if warnings is not None else require
     for side in ("left", "right"):
         state = observation.get(f"{side}_gripper_joint_states")
@@ -237,7 +238,7 @@ def control_grippers(robot, observation, warnings=None):
         if values:
             check(
                 (robot.left_gripper if side == "left" else robot.right_gripper).set_position(
-                    GripperPosition(position=max(0.0, values[0])), timeout=1.0
+                    GripperPosition(position=command_limits.clamp(side + "_gripper_position", [values[0]])[0]), timeout=1.0
                 ),
                 f"{side.title()}Gripper.SetPosition",
             )
@@ -273,6 +274,54 @@ def first_replay_commands(data, mode):
     return first
 
 
+ARM_START_STREAMS = {
+    'left_arm_joint_states', 'right_arm_joint_states', 'left_arm_end_pose', 'right_arm_end_pose',
+}
+
+
+# SDK command order for EX001, including legacy recordings without joint names.
+X1_START_JOINTS = {
+    'left_arm_joint_states': [f'left_arm_joint{i}' for i in range(1, 7)],
+    'right_arm_joint_states': [f'right_arm_joint{i}' for i in range(1, 7)],
+    'head_joint_states': ['head_pitch_joint', 'head_yaw_joint'],
+    'lift_joint_states': ['lift_joint'],
+}
+
+
+def read_x1_start_positions(robot, first, timeout):
+    selected = first.keys() & X1_START_JOINTS.keys()
+    if not selected:
+        return {}
+    state = require(robot.state.get_all_joint_states(timeout=timeout), 'Replay start check failed: State.GetAllJointStates')
+    if len(state.name) != len(state.position) or len(set(state.name)) != len(state.name) or not all(state.name):
+        raise ValueError('invalid names or position count in /joint_states')
+    positions = dict(zip(state.name, state.position))
+    snapshot = {}
+    for stream in selected:
+        expected = X1_START_JOINTS[stream]
+        recorded = first[stream].get('names')
+        if recorded and recorded != expected:
+            raise ValueError(f'{stream}: recorded joint names/order differ from the SDK command order')
+        missing = [joint for joint in expected if joint not in positions]
+        if missing:
+            raise ValueError(f'{stream}: missing from /joint_states: {", ".join(missing)}')
+        snapshot[stream] = [positions[joint] for joint in expected]
+    return snapshot
+
+
+def show_arm_start_targets(first):
+    """Display only planned arm targets used by the selected mode."""
+    arms = ARM_START_STREAMS.intersection(first)
+    for name in sorted(arms):
+        target = first[name]
+        if name.endswith('joint_states'):
+            print(f"{name} start (rad): {target['positions']}", flush=True)
+        else:
+            p, q = _start_pose(target)
+            print(f"{name} start: XYZ (m)={p} quaternion (xyzw)={q} frame={target.get('frame_id') or 'unspecified'}", flush=True)
+    return bool(arms)
+
+
 def needs_manipulator(first):
     return any(name in first for name in (
         'left_arm_joint_states', 'right_arm_joint_states', 'waist_joint_states',
@@ -306,35 +355,54 @@ def _rotation_error(left, right):
     return 2 * math.acos(min(1.0, abs(sum((x/a)*(y/b) for x, y in zip(left, right)))))
 
 
-def check_start_state(robot, first, limits=None):
+def read_start_state(robot, first, limits=None, verbose=False, *, command_limits):
     """Read only recorded components. Any failed read/check blocks all writes."""
     limits = dict(START_LIMITS if limits is None else limits)
-    errors, checks = [], []
+    errors, checks, samples = [], [], {}
     timeout = limits['read_timeout_s']
 
     def compare(name, metric, error, limit):
-        passed = math.isfinite(error) and error <= limit + max(1e-9, limit*1e-6)
+        if not math.isfinite(error):
+            raise ValueError(f'non-finite start error for {name}')
+        passed = error <= limit + max(1e-9, limit*1e-6)
         row = dict(component=name, metric=metric, error=error, limit=limit, passed=passed)
         checks.append(row)
-        print('Start check: ' + json.dumps(row), flush=True)
-        if not passed:
-            errors.append(f'{name} {metric}: {error:.6g} > {limit:.6g}')
+        if name in ARM_START_STREAMS and not passed:
+            errors.append(f'{name} {metric}: {error:.6g} exceeds {limit:.6g}; manually position the arm and retry')
+        if verbose:
+            print('Start check: ' + json.dumps(row), flush=True)
 
     def vector(name, current, target, limit):
         current, target = _checked_vector(current), _checked_vector(target)
         if len(current) != len(target):
             raise ValueError(f'position count mismatch: current={len(current)}, recorded={len(target)}')
+        if name not in ARM_START_STREAMS:
+            origin = command_limits.clamp(name, current)
+            rates = alignment_rates(command_limits.model, name, len(current))
+            if any(abs(a-c) > rate * ALIGN_PERIOD for a,c,rate in zip(origin, current, rates)):
+                raise ValueError(f'{name}: feedback={current} nearest legal={origin}; no legal first step within slew limit')
+        samples[name] = (current, target)
         compare(name, 'max_position_error', max(abs(x-y) for x, y in zip(current, target)), limit)
 
     def pose(name, current, target):
         cp, cq = _start_pose(current)
         tp, tq = _start_pose(target)
+        validate_alignment_pose(command_limits, name, tp + tq)
+        if name not in ARM_START_STREAMS:
+            origin = project_pose(command_limits, name, cp + cq)
+            if math.dist(cp, origin[:3]) > .05 * ALIGN_PERIOD:
+                raise ValueError(f'{name}: feedback position outside reachable first step')
+        samples[name] = (cp + cq, tp + tq)
         compare(name, 'translation_m', math.dist(cp, tp), limits['position_m'])
         compare(name, 'rotation_rad', _rotation_error(cq, tq), limits['orientation_rad'])
 
+    x1_positions = read_x1_start_positions(robot, first, timeout) if command_limits.model == 'quanta_x1' else {}
     for name, target in first.items():
         try:
-            if name in ('left_arm_joint_states', 'right_arm_joint_states', 'waist_joint_states'):
+            if name in x1_positions:
+                limit = limits['lift_m'] if name == 'lift_joint_states' else limits['joint_rad']
+                vector(name, x1_positions[name], target['positions'], limit)
+            elif name in ('left_arm_joint_states', 'right_arm_joint_states', 'waist_joint_states'):
                 controller = robot.waist if name.startswith('waist') else _arm(robot, name.split('_')[0])
                 args = {'timeout': timeout} if name.startswith('waist') else {'deadline_ms': int(timeout*1000)}
                 state = require(controller.get_joint_states(**args), name + '.GetJointStates')
@@ -348,7 +416,11 @@ def check_start_state(robot, first, limits=None):
             elif name in ('left_arm_end_pose', 'right_arm_end_pose', 'waist_end_pose'):
                 controller = robot.waist if name.startswith('waist') else _arm(robot, name.split('_')[0])
                 args = {'timeout': timeout} if name.startswith('waist') else {'deadline_ms': int(timeout*1000)}
-                pose(name, require(controller.get_end_pose(**args), name + '.GetEndPose'), target)
+                current = require(controller.get_end_pose(**args), name + '.GetEndPose')
+                current_frame = getattr(current, 'frame_id', None) or getattr(getattr(current, 'header', None), 'frame_id', None)
+                if target.get('frame_id') and current_frame and target['frame_id'] != current_frame:
+                    raise ValueError('recorded/current end-pose frames differ')
+                pose(name, current, target)
             elif name == 'head_joint_states':
                 state = require(robot.head.get_pose(timeout=timeout), 'Head.GetPose')
                 vector(name, [state.pitch, state.yaw], target['positions'], limits['joint_rad'])
@@ -357,10 +429,11 @@ def check_start_state(robot, first, limits=None):
                 vector(name, [state.position], target['positions'], limits['lift_m'])
             elif name in ('left_gripper_joint_states', 'right_gripper_joint_states',
                           'left_gripper_position', 'right_gripper_position'):
-                state = require(getattr(robot, name.split('_')[0]+'_gripper').get_position(timeout=timeout), name+'.GetPosition')
                 positions = target['positions'] if name.endswith('joint_states') else [target['position']]
                 values = _checked_vector(positions)
-                vector(name, [state.position], [max(0.0, values[0])], limits['gripper'])
+                goal = command_limits.clamp(name.split('_gripper')[0] + '_gripper_position', [values[0]])
+                if verbose:
+                    print(f"{name}: first playback position={goal[0]:.6g} (direct)", flush=True)
             elif name == 'odometry':
                 state = require(robot.chassis.get_odometry(timeout=timeout), 'Chassis.GetOdometry')
                 cp, cq = _start_pose(state.pose.pose)
@@ -368,15 +441,271 @@ def check_start_state(robot, first, limits=None):
                 # Validate both quaternions before computing the planar heading.
                 _rotation_error(cq, tq)
                 yaw = lambda q: math.atan2(2*(q[3]*q[2]+q[0]*q[1]), 1-2*(q[1]*q[1]+q[2]*q[2]))
+                recorded_frame = target.get('frame_id')
+                current_frame = getattr(getattr(state, 'header', None), 'frame_id', None)
+                if recorded_frame and current_frame and recorded_frame != current_frame:
+                    raise ValueError('recorded/current odometry frames differ')
+                samples[name] = ([*cp[:2], yaw(cq)], [*tp[:2], yaw(tq)])
+                if verbose:
+                    current_xyyaw, target_xyyaw = samples[name]
+                    print(f"Odometry (x m, y m, yaw rad): current={current_xyyaw}, recorded={target_xyyaw}", flush=True)
                 compare(name, 'translation_m', math.dist(cp[:2], tp[:2]), limits['chassis_position_m'])
                 compare(name, 'yaw_rad', abs(math.remainder(yaw(cq)-yaw(tq), 2*math.pi)), limits['chassis_yaw_rad'])
+            if verbose and name == 'head_joint_states':
+                print(f"Head start pitch/yaw (rad): feedback={samples[name][0]} "
+                      f"planned={target['positions']} bounds={command_limits.bounds[command_limits.model + '.' + name]}", flush=True)
         except Exception as error:
             errors.append(f'{name}: {error}')
             print(f'Start check BLOCKED: {name}: {error}', flush=True)
     if errors:
-        raise RuntimeError('Replay start check failed; no motion commands sent: ' + '; '.join(errors))
-    print(f'Start check passed: {len(first)} recorded streams; unrecorded streams skipped', flush=True)
+        raise RuntimeError('Replay start check failed: ' + '; '.join(errors))
+    return samples, checks
+
+
+def check_start_state(robot, first, limits=None, command_limits=None):
+    if command_limits is None:
+        command_limits = JointLimits(model_name(robot))
+    samples, checks = read_start_state(robot, first, limits, verbose=True, command_limits=command_limits)
+    failed = [f"{c['component']} {c['metric']}: {c['error']:.6g} > {c['limit']:.6g}"
+              for c in checks if not c['passed']]
+    if failed:
+        raise RuntimeError('Replay start check failed: ' + '; '.join(failed))
+    print(f'Start check passed: {len(samples)} feedback streams', flush=True)
     return checks
+
+
+# Alignment has its own clock and never scales its approach speed by replay speed.
+ALIGN_PERIOD = 0.05
+ALIGN_TIMEOUT = 90.0
+
+
+class DifferentialStartApproach:
+    """Align a Quanta X1 in its odometry frame using only forward and yaw velocity."""
+
+    def __init__(self, current, target):
+        dx, dy = target[0] - current[0], target[1] - current[1]
+        # Latch the shorter of the forward and reverse approaches.
+        self.direction = -1 if dx * math.cos(current[2]) + dy * math.sin(current[2]) < 0 else 1
+        self.phase = 'turn'
+        self.velocity = ChassisVelocity()
+
+    def update(self, current, target, limits):
+        dx, dy = target[0] - current[0], target[1] - current[1]
+        yaw = current[2]
+        distance = math.hypot(dx, dy)
+        final_yaw = math.remainder(target[2] - yaw, 2 * math.pi)
+        pos_limit = limits['chassis_position_m']
+        yaw_limit = limits['chassis_yaw_rad']
+        speed = 0.0
+        if distance <= pos_limit:
+            self.phase = 'final-yaw'
+            steering = final_yaw
+            error = abs(steering) / yaw_limit
+        else:
+            bearing = math.atan2(self.direction * dy, self.direction * dx)
+            steering = math.remainder(bearing - yaw, 2 * math.pi)
+            # Hysteresis avoids switching repeatedly between turning and driving.
+            if abs(steering) > (.25 if self.phase == 'drive' else .10):
+                self.phase = 'turn'
+                error = abs(steering) / yaw_limit
+            else:
+                self.phase = 'drive'
+                error = distance / pos_limit
+                speed = self.direction * min(.10, distance) * math.cos(steering)
+        turn = max(-.25, min(.25, 2 * steering))
+        def slew(previous, requested, rate):
+            return previous + max(-rate * ALIGN_PERIOD, min(rate * ALIGN_PERIOD, requested - previous))
+        self.velocity = ChassisVelocity(vel_x=slew(self.velocity.vel_x, speed, .10) if speed else 0.0,
+                                        vel_yaw=slew(self.velocity.vel_yaw, turn, .25))
+        return self.phase, error
+
+
+def project_pose(limits, name, values):
+    position = _checked_vector(values[:3])
+    q = _checked_vector(values[3:])
+    scale = max(map(abs, q))
+    if not scale:
+        raise ValueError(f'{name}: zero quaternion has no recorded orientation')
+    unit = [x / scale for x in q]
+    norm = math.hypot(*unit)
+    bounded = limits.clamp('waist_end_pose' if name == 'waist_end_pose' else 'arm_end_pose',
+                           position + [x / norm for x in unit])
+    validate_alignment_pose(limits, name, bounded)
+    return bounded
+
+
+def plan_recording(data, model, mode, command_limits):
+    data, stats = prepare_joint_commands(data, model, mode, limits=command_limits)
+    if mode == 'end_pose':
+        frames = []
+        changed = 0
+        for frame in data['frames']:
+            obs = frame.get('observation', {})
+            updates = {}
+            for name in ('left_arm_end_pose', 'right_arm_end_pose', 'waist_end_pose'):
+                if name not in obs:
+                    continue
+                p, q = _start_pose(obs[name])
+                bounded = project_pose(command_limits, name, p + q)
+                if bounded != p + q:
+                    updates[name] = {**obs[name], 'position': dict(zip('xyz', bounded[:3])),
+                                     'orientation': dict(zip('xyzw', bounded[3:]))}
+                    changed += 1
+            frames.append({**frame, 'observation': {**obs, **updates}} if updates else frame)
+        data = {**data, 'frames': frames}
+        stats['adjusted_poses'] = changed
+    return data, stats
+
+
+def alignment_rates(model, name, size):
+    rates = [.25] * size
+    if name == 'lift_joint_states' or (name == 'waist_joint_states' and model == 'quanta_x3'):
+        rates[0] = .04
+    return rates
+
+
+def validate_alignment_pose(limits, name, values):
+    key = 'waist_end_pose' if name == 'waist_end_pose' else 'arm_end_pose'
+    if limits.clamp(key, values) != values or abs(math.hypot(*values[3:])-1.0) > .001:
+        raise ValueError(f'{name}: invalid quaternion or pose outside SDK command limits')
+
+
+def send_alignment_velocity(robot, velocity):
+    vx, vy, wz = _checked_vector([velocity.vel_x, velocity.vel_y, velocity.vel_yaw])
+    speed = math.hypot(vx, vy)
+    if speed > .10:
+        scale = math.nextafter(.10, 0.) / speed
+        vx, vy = vx * scale, vy * scale
+    command = ChassisVelocity(vel_x=vx, vel_y=vy, vel_yaw=max(-.25, min(.25, wz)))
+    require(robot.chassis.set_velocity(command, timeout=.5), 'chassis alignment')
+
+
+def _align_step(robot, name, current, target, model, ramp, joint_limits):
+    dt = ALIGN_PERIOD * ramp
+    delta = [b - a for a, b in zip(current, target)]
+    if name == 'odometry':
+        dx, dy = delta[:2]
+        scale = min(1.0, 0.10 * ramp / max(math.hypot(dx, dy), 1e-12))
+        yaw = current[2]
+        omega = math.remainder(delta[2], 2 * math.pi)
+        command = ChassisVelocity(vel_x=scale * (dx * math.cos(yaw) + dy * math.sin(yaw)),
+                                  vel_y=scale * (dy * math.cos(yaw) - dx * math.sin(yaw)),
+                                  vel_yaw=max(-.25 * ramp, min(.25 * ramp, omega)))
+        send_alignment_velocity(robot, command)
+        return
+    if name == 'waist_end_pose':
+        origin = project_pose(joint_limits, name, current)
+        distance = math.dist(origin[:3], target[:3])
+        remaining = .05 * dt - math.dist(origin[:3], current[:3])
+        if remaining < 0:
+            return  # Wait for the ramp to admit the first legal point.
+        angle = _rotation_error(current[3:], target[3:])
+        ratio = min(.25, remaining / distance if distance else .25, .25 * dt / angle if angle else .25)
+        def pose(values):
+            return {'position': dict(zip('xyz', values[:3])), 'orientation': dict(zip('xyzw', values[3:]))}
+        interpolated = PoseTimeline([(0, pose(origin)), (1, pose(target))]).at(ratio)
+        position, orientation = _start_pose(interpolated)
+        validate_alignment_pose(joint_limits, name, position + orientation)
+        goal = _pose_from_dict(interpolated)
+        require(robot.waist.set_end_pose(goal, timeout=1.0), name)
+        return
+
+    rates = alignment_rates(model, name, len(current))
+    origin = joint_limits.clamp(name, current)
+    # Start the plan at the closest legal point. Reserve the displacement
+    # from feedback to that point before spending this tick's movement budget.
+    ratio = .25
+    for a, c, goal, rate in zip(origin, current, target, rates):
+        remaining = rate * dt - abs(a - c)
+        if remaining < 0:
+            return
+        if goal != a:
+            ratio = min(ratio, remaining / abs(goal - a))
+    step = joint_limits.clamp(name, [a + ratio * (goal-a) for a, goal in zip(origin, target)])
+    if name == 'head_joint_states':
+        require(robot.head.set_pose(HeadPose(pitch=step[0], yaw=step[1]), timeout=1.0),
+                f"{name}.SetPose(pitch={step[0]:.9g}, yaw={step[1]:.9g})")
+    elif name == 'lift_joint_states':
+        require(robot.lift.set_lift_position(LiftPosition(position=step[0]), timeout=1.0), name)
+    elif name == 'waist_joint_states':
+        require(robot.waist.set_joint_positions(JointPositions(positions=step), timeout=1.0), name)
+
+
+def align_components(robot, first, model, limits, joint_limits):
+    deadline = time.monotonic() + ALIGN_TIMEOUT
+    # Move the mobile base and torso before checking their downstream arms.
+    def order(name):
+        return (0 if name == 'odometry' else 1 if name.startswith(('lift_', 'waist_')) else 2, name)
+    for name in sorted(first.keys() - ARM_START_STREAMS, key=order):
+        settle_limit = .25
+        initial_samples, initial = read_start_state(robot, {name: first[name]}, limits, command_limits=joint_limits)
+        differential = None
+        if name == 'odometry' and model == 'quanta_x1':
+            differential = DifferentialStartApproach(*initial_samples[name])
+            settle_limit = 1.0
+        if all(c['error'] <= c['limit'] * settle_limit for c in initial):
+            continue
+        started = last_progress = time.monotonic()
+        best_by_phase = {}
+        phase = name
+        last_report = -math.inf
+        settled = 0
+        print(f"Aligning {name} to its recorded start", flush=True)
+        try:
+            while settled < 3:
+                samples, checks = read_start_state(robot, {name: first[name]}, limits, command_limits=joint_limits)
+                now = time.monotonic()
+                error = max(c['error'] / c['limit'] for c in checks)
+                progress_error = error
+                detail = f"{name}: error/tolerance={error:.3f}"
+                if differential:
+                    current, target = samples[name]
+                    previous_phase = phase
+                    phase, progress_error = differential.update(current, target, limits)
+                    if error <= settle_limit:
+                        differential.velocity = ChassisVelocity()
+                    detail = (f"{name} phase={phase} distance_m={math.dist(current[:2], target[:2]):.4f} "
+                              f"yaw_error_rad={math.remainder(target[2]-current[2], 2*math.pi):.4f} "
+                              f"cmd_vx={differential.velocity.vel_x:.3f} cmd_wz={differential.velocity.vel_yaw:.3f}")
+                    if phase != previous_phase or now-last_report >= 1.0:
+                        print(f"Aligning {detail}", flush=True)
+                        last_report = now
+                if progress_error < best_by_phase.get(phase, math.inf) - .02:
+                    best_by_phase[phase], last_progress = progress_error, now
+                if now >= deadline:
+                    raise RuntimeError(f"{detail}: start alignment exceeded 90 s")
+                if now - last_progress > 5:
+                    raise RuntimeError(f"{detail}: stopped making progress for 5 s")
+                if error <= settle_limit:
+                    settled += 1
+                    if name == 'odometry':
+                        require(robot.chassis.set_velocity(ChassisVelocity(), timeout=.5), name)
+                else:
+                    settled = 0
+                    if differential:
+                        send_alignment_velocity(robot, differential.velocity)
+                    else:
+                        _align_step(robot, name, *samples[name], model, min(1.0, now-started+ALIGN_PERIOD), joint_limits)
+                time.sleep(ALIGN_PERIOD)
+        finally:
+            if name == 'odometry':
+                require(robot.chassis.set_velocity(ChassisVelocity(), timeout=.5), 'stop chassis after alignment')
+    check_start_state(robot, first, limits, joint_limits)
+
+
+def prepare_start(robot, first, model, mode, limits, joint_limits):
+    samples, _ = read_start_state(robot, first, limits, command_limits=joint_limits)
+    require(enter_sdk_mode(robot), "System.SetWorkMode")
+    if needs_manipulator(first):
+        control = (ManipulatorControlMode.MANIPULATOR_JOINT_POSITIONS if mode == 'joint_pos'
+                   else ManipulatorControlMode.MANIPULATOR_END_POSE)
+        require(robot.robot_control.set_manipulator_control_mode(
+            ManipulatorControlModeParam(mode=control), timeout=3.0), "RobotControl.SetManipulatorControlMode")
+    if model != 'desktop' and 'odometry' in first:
+        require(robot.chassis.set_control_mode(ChassisControlModeParam(mode=ChassisControlMode.VELOCITY),
+                                               timeout=3.0), "Chassis.SetControlMode")
+    # Grippers use the first bounded SetPosition on the recorded timeline.
+    align_components(robot, {name: first[name] for name in samples}, model, limits, joint_limits)
 
 
 def control_head(robot, observation, warnings=None):
@@ -421,24 +750,21 @@ def _send_chassis_target(controller, frame):
             controller.set_target(target)
 
 
-def replay_by_joint_positions(robot, data, speed=1.0, model=None, start_limits=None):
+def replay_by_joint_positions(robot, data, speed=1.0, model=None, start_limits=None, command_limits=None):
     model = model or model_name(robot)
     if data.get("model") and data["model"] != model:
         raise ValueError("recorded model differs from the connected robot")
-    data, joint_stats = prepare_joint_commands(data, model, "joint_pos")
+    command_limits = command_limits or JointLimits(model)
+    data, joint_stats = plan_recording(data, model, "joint_pos", command_limits)
     print("Joint clamp plan: " + json.dumps(joint_stats), flush=True)
     first = first_replay_commands(data, 'joint_pos')
     if not first:
         print("Nothing to replay for the selected mode; no commands sent")
         return 0
-    check_start_state(robot, first, start_limits)
+    prepare_start(robot, first, model, "joint_pos", start_limits, command_limits)
     warnings = ReplayCommandWarnings()
-    require(enter_sdk_mode(robot), "System.SetWorkMode")
-    if needs_manipulator(first):
-        require(robot.robot_control.set_manipulator_control_mode(ManipulatorControlModeParam(mode=ManipulatorControlMode.MANIPULATOR_JOINT_POSITIONS), timeout=3.0), "RobotControl.SetManipulatorControlMode")
     chassis = None
-    if model != "desktop" and has_odometry(data):
-        require(robot.chassis.set_control_mode(ChassisControlModeParam(mode=ChassisControlMode.VELOCITY), timeout=3.0), "Chassis.SetControlMode")
+    if model != "desktop" and "odometry" in first:
         chassis = ChassisController(robot, warnings=warnings)
         chassis.start()
     frames = data.get("frames", [])
@@ -455,7 +781,7 @@ def replay_by_joint_positions(robot, data, speed=1.0, model=None, start_limits=N
                 if values:
                     warnings.check(_arm(robot, side).set_joint_positions(values, deadline_ms=1000), f"{side.title()}Arm.SetJointPositions")
             control_aux(robot, observation, model, warnings=warnings)
-            control_grippers(robot, observation, warnings)
+            control_grippers(robot, observation, command_limits, warnings)
             control_head(robot, observation, warnings)
             if index % 10 == 0:
                 print(f"Progress: {index + 1}/{len(frames)}", end="\r")
@@ -468,24 +794,21 @@ def replay_by_joint_positions(robot, data, speed=1.0, model=None, start_limits=N
     return rejected
 
 
-def replay_by_end_pose(robot, data, speed=1.0, model=None, start_limits=None):
+def replay_by_end_pose(robot, data, speed=1.0, model=None, start_limits=None, command_limits=None):
     model = model or model_name(robot)
     if data.get("model") and data["model"] != model:
         raise ValueError("recorded model differs from the connected robot")
-    data, joint_stats = prepare_joint_commands(data, model, "end_pose")
+    command_limits = command_limits or JointLimits(model)
+    data, joint_stats = plan_recording(data, model, "end_pose", command_limits)
     print("Joint clamp plan: " + json.dumps(joint_stats), flush=True)
     first = first_replay_commands(data, 'end_pose')
     if not first:
         print("Nothing to replay for the selected mode; no commands sent")
         return 0
-    check_start_state(robot, first, start_limits)
+    prepare_start(robot, first, model, "end_pose", start_limits, command_limits)
     warnings = ReplayCommandWarnings()
-    require(enter_sdk_mode(robot), "System.SetWorkMode")
-    if needs_manipulator(first):
-        require(robot.robot_control.set_manipulator_control_mode(ManipulatorControlModeParam(mode=ManipulatorControlMode.MANIPULATOR_END_POSE), timeout=3.0), "RobotControl.SetManipulatorControlMode")
     chassis = None
-    if model != "desktop" and has_odometry(data):
-        require(robot.chassis.set_control_mode(ChassisControlModeParam(mode=ChassisControlMode.VELOCITY), timeout=3.0), "Chassis.SetControlMode")
+    if model != "desktop" and "odometry" in first:
         chassis = ChassisController(robot, warnings=warnings)
         chassis.start()
     frames = data.get("frames", [])
@@ -501,7 +824,7 @@ def replay_by_end_pose(robot, data, speed=1.0, model=None, start_limits=None):
                 value = observation.get(f"{side}_arm_end_pose")
                 if isinstance(value, dict) and value.get("position") and value.get("orientation"):
                     warnings.check(_arm(robot, side).set_end_pose(_pose_from_dict(value), deadline_ms=1000), f"{side.title()}Arm.SetEndPose")
-            control_grippers(robot, observation, warnings)
+            control_grippers(robot, observation, command_limits, warnings)
             control_head(robot, observation, warnings)
             if index % 10 == 0:
                 print(f"Progress: {index + 1}/{len(frames)}", end="\r")
@@ -570,10 +893,12 @@ def main(argv=None):
     parser.add_argument("--server", default="localhost:50051")
     parser.add_argument("--mode", choices=("joint_pos", "end_pose"), default="joint_pos")
     parser.add_argument("--speed", type=float, default=1.0)
-    parser.add_argument("--no-confirm", action="store_true")
+    parser.add_argument("--no-confirm", action="store_true", help="skip general prompt; recorded arms require explicit confirmation")
     parser.add_argument("--dry-run", action="store_true", help="print per-stream replay counts without connecting to a robot")
     parser.add_argument("--start-check-config", type=Path, default=Path(__file__).with_name("replay.conf"))
     parser.add_argument("--check-only", action="store_true", help="read current state and check the recorded start without sending commands")
+    parser.add_argument("--command-limits", type=Path, default=DEFAULT_CONFIG,
+                        help="command bounds matching the connected device (default: bundled limits)")
     args = parser.parse_args(argv)
     start_limits = load_start_limits(args.start_check_config)
     if args.dry_run and args.check_only:
@@ -582,7 +907,8 @@ def main(argv=None):
         parser.error("--speed must be finite and > 0")
     data = load_episode_data(args.episode_dir)
     if args.dry_run:
-        data, joint_stats = prepare_joint_commands(data, str(data.get('model', '')), args.mode)
+        model = str(data.get('model', ''))
+        data, joint_stats = plan_recording(data, model, args.mode, JointLimits(model, args.command_limits))
         print(json.dumps({'mode': args.mode, 'streams': replay_plan(data, args.mode),
                           'joint_clamp': joint_stats}, ensure_ascii=False, indent=2))
         return 0
@@ -596,17 +922,32 @@ def main(argv=None):
         print(f"Replay configuration: mode={args.mode}, speed={args.speed}x, model={model}, recorded={recorded}")
         if recorded != model:
             raise ValueError("recorded model differs from the connected robot")
+        command_limits = JointLimits(model, args.command_limits)
+        prepared, _ = plan_recording(data, model, args.mode, command_limits)
+        first = first_replay_commands(prepared, args.mode)
+        has_arms = show_arm_start_targets(first)
         if args.check_only:
-            prepared, _ = prepare_joint_commands(data, model, args.mode)
-            check_start_state(robot, first_replay_commands(prepared, args.mode), start_limits)
+            check_start_state(robot, first, start_limits, command_limits=command_limits)
             print("PASS: start check only; no motion commands sent")
             return 0
-        if not args.no_confirm:
-            input("Press Enter to start replay (Ctrl+C to cancel)...")
+        if not args.no_confirm or has_arms:
+            read_start_state(robot, first, start_limits, verbose=True, command_limits=command_limits)
+            if has_arms:
+                try:
+                    answer = input("Are the recorded arms at the displayed start poses? "
+                                   "Type yes to confirm and begin replay: ")
+                except EOFError:
+                    answer = ''
+                if answer.strip() != 'yes':
+                    print("Replay cancelled before motion.")
+                    return 1
+            else:
+                input("Press Enter to align to the recorded start and replay (check clear travel and odometry origin; Ctrl+C to cancel)...")
+        del prepared, first
         if args.mode == "joint_pos":
-            rejected = replay_by_joint_positions(robot, data, args.speed, model, start_limits)
+            rejected = replay_by_joint_positions(robot, data, args.speed, model, start_limits, command_limits)
         else:
-            rejected = replay_by_end_pose(robot, data, args.speed, model, start_limits)
+            rejected = replay_by_end_pose(robot, data, args.speed, model, start_limits, command_limits)
         print(f"WARN: replay completed with {rejected} rejected commands" if rejected else "PASS: data replay")
         return 0
     except KeyboardInterrupt:

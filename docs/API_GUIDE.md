@@ -45,6 +45,53 @@ Python timeout arguments are seconds; C++ methods accept chrono durations.
 Streaming calls must be cancelled/closed when no longer needed, including on
 errors. See each sensor example for the stream object's lifecycle.
 
+## Navigation parameters
+
+The same Python `set_parameters` method accepts either a JSON string or a `dict`.
+Using an already connected `robot`, this example performs two updates in order:
+first a string, then a dictionary. Each update has separate input and result
+variables and uses different values so the two calls can be compared directly.
+
+```python
+from x2robot.sdk import v2
+
+# First update: pass a JSON string; the SDK forwards its contents unchanged.
+json_parameters = """{
+    "controller_server.MPPI.vx_max": 0.4,
+    "planner_server.Lattice.change_goal_method": 0
+}"""
+json_result = robot.navigation.set_parameters(
+    json_parameters, persistence=v2.NavigationParameterPersistence.RUNTIME, timeout=3.0,
+)
+if not json_result.is_success or json_result.data is None or not json_result.data.success:
+    raise RuntimeError(f"JSON update failed: {json_result}")
+print("JSON update:", json_result.data.to_json(indent=2))
+
+# Second update: pass a dict; the SDK uses json.dumps, preserving JSON numbers.
+dict_parameters = {
+    "controller_server.MPPI.vx_max": 0.6,
+    "planner_server.Lattice.change_goal_method": 1,
+}
+dict_result = robot.navigation.set_parameters(
+    dict_parameters, persistence=v2.NavigationParameterPersistence.RUNTIME, timeout=3.0,
+)
+if not dict_result.is_success or dict_result.data is None or not dict_result.data.success:
+    raise RuntimeError(f"Dictionary update failed: {dict_result}")
+print("Dictionary update:", dict_result.data.to_json(indent=2))
+```
+
+Each call sends one complete batch. Omitting `persistence` selects `RUNTIME`.
+Strings are forwarded unchanged for server-side validation; dictionaries are
+serialized inside the SDK without modifying the input. Unsupported dictionary
+values, NaN, Infinity and circular references raise locally without sending.
+Each update checks both SDK and business success; per-key failure details remain
+available in the returned data. Existing `SetNavigationParametersRequest(data=...)`
+calls remain supported; C++ continues to use that request type.
+The runnable `examples/python/v2/navigation_parameters.py` follows the same order:
+`set-runtime` and `set-permanent` first submit the string, then the dictionary;
+a failed first update stops the second. Edit both inputs directly, or use
+`--data` to submit the supplied values in both forms.
+
 ## Motion, units and modes
 
 Positions/distances use metres and angles use radians unless the interface

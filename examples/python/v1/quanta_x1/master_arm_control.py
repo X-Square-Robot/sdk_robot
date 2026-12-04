@@ -587,7 +587,7 @@ def restore_idle_mode(robot: Robot):
 
 def main(
     server: Annotated[str, typer.Option(help="server address, e.g. 192.168.10.1:50051")] = DEFAULT_SERVER,
-    model: Annotated[str, typer.Option(help="client model registry: auto, desktop, or quanta_x1")] = DEFAULT_MODEL,
+    model: Annotated[str, typer.Option(help="client model registry: auto, desktop, quanta_x1, or quanta_x1_master")] = DEFAULT_MODEL,
     arm: Annotated[str, typer.Option(help="left, right, or both")] = "left",
     action: Annotated[str, typer.Option(help="read, snapshot, set-mode, move, zero, or stream")] = "read",
     mode: Annotated[str, typer.Option(help="joint-pos, end-pose, or gravity for set-mode; move/zero use joint-pos or end-pose")] = "joint_pos",

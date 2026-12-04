@@ -125,10 +125,12 @@ python check_connect.py --server 192.168.10.1:50051
 
 - `examples/desktop/master_arm_control.py`
   - Default server: `192.168.10.1:50051`
-  - Default model: `desktop`
+  - Default model: `auto`
 - `examples/quanta_x1/master_arm_control.py`
   - Default server: `192.168.10.1:50051`
   - Default model: `auto`
+
+The SDK detects the connected model by default. To select it explicitly, use `quanta_x1_master` for a standalone MasterArm stand, `quanta_x1` for a Quanta X1 robot, or `desktop` for Desktop. Set `--model auto` to use discovery even when `X2ROBOT_MODEL` is set.
 
 **Usage:**
 
@@ -166,14 +168,14 @@ python3 desktop/master_arm_control.py \
 # Quanta X1: read left MasterArm
 python3 quanta_x1/master_arm_control.py \
   --server 192.168.10.1:50051 \
-  --model quanta_x1 \
+  --model auto \
   --arm left \
   --action read
 
 # Quanta X1: move left MasterArm end pose z by 2cm, then return
 python3 quanta_x1/master_arm_control.py \
   --server 192.168.10.1:50051 \
-  --model quanta_x1 \
+  --model auto \
   --arm left \
   --action move \
   --mode end-pose \
@@ -289,7 +291,7 @@ This script demonstrates how to use DataCollector to collect robot data, collete
 **Functions:**
 
 - `create_collection_config_for_quanta_x1()`
-- `create_collection_config_for_quanta_x2()`
+- `create_collection_config_for_quanta_x2(robot)`
 - `create_collection_config_for_desktop()`
 
 **Usage:**
@@ -297,6 +299,10 @@ This script demonstrates how to use DataCollector to collect robot data, collete
 ```bash
 python3 data_collection_example.py  # server address, e.g., localhost:50051
 ```
+
+On CX002 the example probes each gripper separately. It records C grippers as positions and G grippers as joint states.
+
+Stream collection aligns samples using the message’s `header.stamp`. For missing or zero stamps, it uses local receipt time for the affected sample, warns once per stream per recording, and lists affected streams in `receipt_time_fallback_streams` in `episode.json`. Receipt time includes transport delay and requires synchronized client and device clocks.
 
 ---
 

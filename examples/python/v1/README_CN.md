@@ -123,10 +123,12 @@ python check_connect.py --server 192.168.10.1:50051
 
 - `examples/desktop/master_arm_control.py`
   - 默认 server：`192.168.10.1:50051`
-  - 默认 model：`desktop`
+  - 默认 model：`auto`
 - `examples/quanta_x1/master_arm_control.py`
   - 默认 server：`192.168.10.1:50051`
   - 默认 model：`auto`
+
+默认自动识别设备。手动选择时，独立主臂支架用 `quanta_x1_master`，Quanta X1 整机用 `quanta_x1`，Desktop 用 `desktop`。若环境中设置过 `X2ROBOT_MODEL`，传 `--model auto` 即可使用自动识别。
 
 **使用方法:**
 
@@ -164,14 +166,14 @@ python3 desktop/master_arm_control.py \
 # Quanta X1: 只读左主臂
 python3 quanta_x1/master_arm_control.py \
   --server 192.168.10.1:50051 \
-  --model quanta_x1 \
+  --model auto \
   --arm left \
   --action read
 
 # Quanta X1: 左主臂末端 z +2cm，随后回原
 python3 quanta_x1/master_arm_control.py \
   --server 192.168.10.1:50051 \
-  --model quanta_x1 \
+  --model auto \
   --arm left \
   --action move \
   --mode end-pose \
@@ -287,7 +289,7 @@ collector.stop_recording()
 **功能说明:**
 
 - `create_collection_config_for_quanta_x1()`
-- `create_collection_config_for_quanta_x2()`
+- `create_collection_config_for_quanta_x2(robot)`
 - `create_collection_config_for_desktop()`
 
 **使用方法:**
@@ -295,6 +297,10 @@ collector.stop_recording()
 ```bash
 python3 data_collection_example.py  # 服务器地址，如 localhost:50051
 ```
+
+CX002 会逐侧探测夹爪反馈。C 夹爪保存位置，G 夹爪保存关节状态。
+
+流式采集示例使用消息的 `header.stamp` 对齐数据。原生 v2 对象的 `stamp_ns` 表示同一个时间戳。消息头缺失或时间戳为零时，示例对该样本使用本机接收时间，每次录制按通道告警一次，并在 `episode.json` 的 `receipt_time_fallback_streams` 中列出受影响的通道。接收时间包含传输延迟，客户端和设备时钟需要同步。
 
 ---
 

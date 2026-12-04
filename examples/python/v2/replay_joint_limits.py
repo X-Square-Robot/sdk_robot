@@ -69,7 +69,7 @@ class JointLimits:
         return [max(lo, min(hi, value)) for value, (lo, hi) in zip(values, bounds)]
 
 
-def prepare_joint_commands(data, model, mode, path=DEFAULT_CONFIG):
+def prepare_joint_commands(data, model, mode, path=DEFAULT_CONFIG, *, limits=None):
     """Validate before switching modes; copy only observations that need clipping.
 
     Unused joint streams and Cartesian poses are untouched. Statistics cover
@@ -77,7 +77,8 @@ def prepare_joint_commands(data, model, mode, path=DEFAULT_CONFIG):
     """
     if mode not in {"joint_pos", "end_pose"}:
         raise ValueError("mode must be joint_pos or end_pose")
-    limits = JointLimits(model, path)
+    if limits is None:
+        limits = JointLimits(model, path)
     frames, summaries = [], {}
     for index, frame in enumerate(data.get("frames", [])):
         observation = frame.get("observation", {})

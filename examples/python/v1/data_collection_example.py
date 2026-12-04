@@ -5,8 +5,9 @@ This script demonstrates how to use DataCollector to collect robot data
 """
 
 import time
-from typing import Annotated
+from typing import Annotated, Optional
 from pathlib import Path
+import grpc
 import typer
 import signal
 import sys
@@ -87,13 +88,49 @@ def create_collection_config_for_quanta_x1_binocular() -> CollectionConfig:
 
     return collection_config
 
-def create_collection_config_for_quanta_x2() -> CollectionConfig:
+def select_quanta_x1_camera_config(robot, binocular: Optional[bool]) -> CollectionConfig:
+    if binocular is None:
+        try:
+            robot.head_camera.get_rgb_image(timeout=3.0)
+            binocular = False
+        except grpc.RpcError as exc:
+            if exc.code() != grpc.StatusCode.UNIMPLEMENTED:
+                raise
+            # Only an unsupported head RGB camera identifies the other layout.
+            # Verify that the left eye can produce a packet before recording.
+            robot.head_camera.get_left_eye_image(timeout=3.0)
+            binocular = True
+    print(f"Using quanta_x1 {'binocular' if binocular else 'monocular'} camera construction")
+    if binocular:
+        return create_collection_config_for_quanta_x1_binocular()
+    return create_collection_config_for_quanta_x1()
+
+
+def has_gripper_joint_feedback(gripper):
+    """Probe one v1 stream before recording. Only unsupported selects scalar feedback."""
+    stream = None
+    try:
+        stream = gripper.get_joint_states_stream(timeout=3.0)
+        next(iter(stream))
+        return True
+    except grpc.RpcError as exc:
+        if exc.code() == grpc.StatusCode.UNIMPLEMENTED:
+            return False
+        raise
+    except StopIteration as exc:
+        raise RuntimeError("Gripper joint feedback ended before its first sample") from exc
+    finally:
+        if stream is not None:
+            cancel = getattr(stream, "cancel", None) or getattr(stream, "close", None)
+            if cancel:
+                cancel()
+
+
+def create_collection_config_for_quanta_x2(robot=None) -> CollectionConfig:
     collection_config = CollectionConfig()
     collection_config.slave_joint_names = [
         'left_arm_joint_states',
         'right_arm_joint_states',
-        'left_gripper_joint_states',
-        'right_gripper_joint_states',
         'waist_joint_states',
         'head_joint_states'
     ]
@@ -103,8 +140,13 @@ def create_collection_config_for_quanta_x2() -> CollectionConfig:
     collection_config.enable_right_arm_rgb_stream = True # Collect right arm RGB video stream
     collection_config.enable_left_arm_end_pose = True # Collect left arm end pose
     collection_config.enable_right_arm_end_pose = True # Collect right arm end pose
-    # collection_config.enable_left_gripper_position = True # Collect left gripper position
-    # collection_config.enable_right_gripper_position = True # Collect right gripper position
+    for side in ("left", "right"):
+        if robot is None or has_gripper_joint_feedback(getattr(robot, f"{side}_gripper")):
+            collection_config.slave_joint_names.append(f"{side}_gripper_joint_states")
+            print(f"{side} gripper: recording joint states")
+        else:
+            setattr(collection_config, f"enable_{side}_gripper_position", True)
+            print(f"{side} gripper: recording scalar position")
     collection_config.enable_odometry = True # Collect odometry data
 
     collection_config.enable_waist_end_pose = True # Collect waist end pose
@@ -137,7 +179,7 @@ def create_collection_config_for_desktop() -> CollectionConfig:
 def main(
     server: Annotated[str, typer.Option(help="server address, e.g., localhost:50051")] = "localhost:50051",
     keep_raw_data: Annotated[bool, typer.Option(help="also save pre-alignment raw streams into episode_xxxx/raw_data/")] = False,
-    binocular: Annotated[bool, typer.Option(help="use the quanta_x1 binocular camera construction: left/right eye + left/right elbow cameras")] = False,
+    binocular: Annotated[Optional[bool], typer.Option("--binocular/--no-binocular", help="Override Quanta X1 head camera detection (binocular or monocular)")] = None,
 ):
     # Register signal handler
     signal.signal(signal.SIGINT, signal_handler)
@@ -148,13 +190,17 @@ def main(
     print("✓ Robot connected successfully")
 
     if robot.get_robot_model() == "quanta_x1":
-        if binocular:
-            print("Using quanta_x1 binocular camera construction")
-            collection_config = create_collection_config_for_quanta_x1_binocular()
-        else:
-            collection_config = create_collection_config_for_quanta_x1()
+        try:
+            collection_config = select_quanta_x1_camera_config(robot, binocular)
+        except Exception:
+            robot.close()
+            raise
     elif robot.get_robot_model() == "quanta_x2":
-        collection_config = create_collection_config_for_quanta_x2()
+        try:
+            collection_config = create_collection_config_for_quanta_x2(robot)
+        except Exception:
+            robot.close()
+            raise
     elif robot.get_robot_model() == "desktop":
         collection_config = create_collection_config_for_desktop()
     else:
@@ -271,6 +317,7 @@ def main(
         print(f"\nError: {e}")
         import traceback
         traceback.print_exc()
+        raise typer.Exit(1) from e
     finally:
         # Drain workers even when validation reset is_recording before failing.
         try:
@@ -284,7 +331,7 @@ def main(
                 robot.close()
 
         print("\n" + "="*60)
-        print("Data collection completed!")
+        print("Data collection session ended")
         print("="*60)
         print(f"Total {collector.episode_count} episodes recorded")
         print(f"Data saved in: {collector.output_dir}")

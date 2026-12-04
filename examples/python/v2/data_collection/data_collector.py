@@ -714,6 +714,7 @@ class DataCollector:
         for cam in self.camera_names:
             self.stats[f'{cam}_count'] = 0
         self.stats_lock = threading.Lock()
+        self._receipt_time_streams = set()
 
         # Joint name mapping
         self.joint_names = None
@@ -787,6 +788,7 @@ class DataCollector:
 
         # A new episode must not reuse files while old workers still own them.
         self._stop_all_threads()
+        self._receipt_time_streams.clear()
 
         # Start various data collection threads
         threads = []
@@ -1145,7 +1147,7 @@ class DataCollector:
                     joint_velocities = np.array(state_msg.velocity, dtype=np.float32).flatten() if hasattr(state_msg, 'velocity') and state_msg.velocity else None
                     joint_efforts = np.array(state_msg.effort, dtype=np.float32).flatten() if hasattr(state_msg, 'effort') and state_msg.effort else None
 
-                    timestamp = self._extract_timestamp_from_header(state_msg)
+                    timestamp = self._extract_timestamp_from_header(state_msg, "joint_states")
 
                     if self.is_recording:
                         # Ensure temporary file is created (only available after start_recording)
@@ -1330,13 +1332,12 @@ class DataCollector:
                     if not frame_msg or not frame_msg.data:
                         continue
 
+                    timestamp = self._extract_timestamp_from_header(frame_msg, camera_name)
                     # Decode image (JPEG/PNG directly, H.26x via stream decoder).
                     img = self._decode_camera_frame(frame_msg, decoder)
                     # H.26x streams yield no frame until a keyframe arrives; skip.
                     if img is None:
                         continue
-
-                    timestamp = self._extract_timestamp_from_header(frame_msg)
 
                     if self.is_recording:
                         # Write to temporary file (compressed as JPEG format to reduce storage space)
@@ -1399,7 +1400,7 @@ class DataCollector:
                         continue
 
                     depth_bytes = bytes(frame_msg.data)
-                    timestamp = self._extract_timestamp_from_header(frame_msg)
+                    timestamp = self._extract_timestamp_from_header(frame_msg, camera_name)
 
                     if self.is_recording:
                         # Try multiple methods to process depth data
@@ -1501,7 +1502,7 @@ class DataCollector:
                         ]
                     }
 
-                    timestamp = self._extract_timestamp_from_header(imu_msg)
+                    timestamp = self._extract_timestamp_from_header(imu_msg, "chassis_imu")
 
                     if self.is_recording:
                         # Ensure temporary file is created (available after start_recording)
@@ -1543,7 +1544,7 @@ class DataCollector:
                     break
 
                 try:
-                    timestamp = self._extract_timestamp_from_header(depth_msg)
+                    timestamp = self._extract_timestamp_from_header(depth_msg, "depth_points")
 
                     if self.is_recording:
                         depth_info = {
@@ -2130,7 +2131,7 @@ class DataCollector:
                     break
 
                 try:
-                    timestamp = self._extract_timestamp_from_header(joint_state_msg)
+                    timestamp = self._extract_timestamp_from_header(joint_state_msg, queue_name)
                     message_count += 1
 
                     # The first time the message is received, save the joint names
@@ -2202,7 +2203,7 @@ class DataCollector:
                     break
 
                 try:
-                    timestamp = self._extract_timestamp_from_header(pose_msg)
+                    timestamp = self._extract_timestamp_from_header(pose_msg, queue_name)
                     if self.is_recording:
                         pose_data = {
                             'position': _vector_to_dict(pose_msg.pose.position),
@@ -2318,7 +2319,7 @@ class DataCollector:
                     break
 
                 try:
-                    timestamp = self._extract_timestamp_from_header(msg)
+                    timestamp = self._extract_timestamp_from_header(msg, queue_name)
                     if self.is_recording:
                         if queue_name.endswith(('_wrench_ext_world', '_wrench_ext_local')):
                             # Native arm wrenches expose force/torque lists and
@@ -2496,20 +2497,25 @@ class DataCollector:
             self._cleanup_temp_files()
         return self.stream_report()
 
-    def _extract_timestamp_from_header(self, msg):
-        """Extract timestamp from the header of the message"""
-        # Native v2 arm/camera bindings expose the canonical proto timestamp
-        # as a flat ``stamp_ns`` property rather than a nested ROS header.
-        stamp_ns = getattr(msg, 'stamp_ns', 0)
-        if stamp_ns:
-            return float(stamp_ns) / 1e9
-        if hasattr(msg, 'header') and hasattr(msg.header, 'stamp'):
-            sec = msg.header.stamp.sec
-            nanosec = msg.header.stamp.nanosec
-            return float(sec) + float(nanosec) / 1e9
+    def _extract_timestamp_from_header(self, msg, stream_name):
+        """Prefer the acquisition stamp and report streams using local receipt time."""
+        stamp = getattr(getattr(msg, "header", None), "stamp", None)
+        if stamp is not None:
+            stamp_ns = stamp.sec * 1_000_000_000 + stamp.nanosec
         else:
-            # If there is no header, use local timestamp (compatible with old format)
-            return time.time()
+            # Native SDK bindings expose header.stamp directly as nanoseconds.
+            stamp_ns = getattr(msg, "stamp_ns", None)
+        if stamp_ns:
+            return stamp_ns / 1_000_000_000
+
+        received_at = time.time()
+        with self.stats_lock:
+            if stream_name not in self._receipt_time_streams:
+                self._receipt_time_streams.add(stream_name)
+                reason = "missing" if stamp_ns is None else "zero"
+                print(f"Warning: {stream_name} has {reason} header.stamp. "
+                      "Using local receipt time for unstamped samples.", file=sys.stderr, flush=True)
+        return received_at
 
     def _get_enabled_data_mapping(self):
         """Get the mapping of enabled configuration items to data key names
@@ -3364,6 +3370,9 @@ class DataCollector:
                 "files": {},
             }
 
+            if self._receipt_time_streams:
+                manifest["receipt_time_fallback_streams"] = sorted(self._receipt_time_streams)
+
             copied = 0
             for name, temp_path in self.sensor_temp_paths.items():
                 if not temp_path or not os.path.exists(temp_path):
@@ -3984,6 +3993,9 @@ class DataCollector:
             "storage_format": "video" if self.use_video_storage else "images",
             "frames": []
         }
+
+        if self._receipt_time_streams:
+            episode_json["receipt_time_fallback_streams"] = sorted(self._receipt_time_streams)
 
         # If using video storage, use ffmpeg to create video
         video_files = {}

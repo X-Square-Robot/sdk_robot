@@ -42,6 +42,49 @@ C++ 头文件位于产物 `include/x2robot/sdk/` 和 `include/v2/`。
 使用生成的协议消息类型，避免自行拼接协议。Python 的 timeout 单位为秒，C++ 使用 chrono 时长。
 流式接口在结束及异常时都需要取消或关闭，具体生命周期参考对应传感器示例。
 
+## 导航参数
+
+Python 的同一个 `set_parameters` 接口可以直接接收 JSON 字符串或 `dict`。
+下面使用已连接的 `robot` 连续设置两轮：第一轮传字符串，第二轮传字典，
+两轮分别使用独立的参数和结果变量，并设置不同的值，便于对照。
+
+```python
+from x2robot.sdk import v2
+
+# 第一轮：直接传 JSON 字符串，SDK 原样发送字符串内容。
+json_parameters = """{
+    "controller_server.MPPI.vx_max": 0.4,
+    "planner_server.Lattice.change_goal_method": 0
+}"""
+json_result = robot.navigation.set_parameters(
+    json_parameters, persistence=v2.NavigationParameterPersistence.RUNTIME, timeout=3.0,
+)
+if not json_result.is_success or json_result.data is None or not json_result.data.success:
+    raise RuntimeError(f"JSON update failed: {json_result}")
+print("JSON update:", json_result.data.to_json(indent=2))
+
+# 第二轮：直接传 dict，SDK 内部执行 json.dumps，数值保持为 JSON 数字。
+dict_parameters = {
+    "controller_server.MPPI.vx_max": 0.6,
+    "planner_server.Lattice.change_goal_method": 1,
+}
+dict_result = robot.navigation.set_parameters(
+    dict_parameters, persistence=v2.NavigationParameterPersistence.RUNTIME, timeout=3.0,
+)
+if not dict_result.is_success or dict_result.data is None or not dict_result.data.success:
+    raise RuntimeError(f"Dictionary update failed: {dict_result}")
+print("Dictionary update:", dict_result.data.to_json(indent=2))
+```
+
+每次调用只发送一次整批请求。省略 `persistence` 时使用 `RUNTIME`。
+字符串原样传递，由服务端校验内容；字典由 SDK 序列化，输入字典不会被修改。
+字典中无法编码为 JSON 的值、NaN、Infinity 和循环引用在本地抛出异常，不发送请求。
+两轮分别检查 SDK 成功与业务成功；业务失败时还可查看返回数据中的逐项失败明细。
+原有 `SetNavigationParametersRequest(data=...)` 调用继续支持；C++ 仍使用该请求类型。
+实际示例 `examples/python/v2/navigation_parameters.py` 也按上述顺序执行：
+选择 `set-runtime` 或 `set-permanent` 时，先设置字符串中的参数，再设置字典中的参数；
+第一轮失败时停止，不执行第二轮。可直接编辑两组输入；使用 `--data` 时，两轮都使用指定的参数值。
+
 ## 运动、单位与模式
 
 除接口单独注明外，距离使用米、角度使用弧度。位姿由 position 和四元数组成，

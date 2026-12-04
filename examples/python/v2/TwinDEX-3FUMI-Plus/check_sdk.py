@@ -21,10 +21,12 @@ def main():
         methods = {
             "exo_hand": ["get_left_joint_state", "get_right_joint_state",
                          "get_left_joint_state_stream", "get_right_joint_state_stream",
-                         "get_left_camera_stream", "get_right_camera_stream"],
+                         "get_left_purlicue_camera_stream", "get_right_purlicue_camera_stream",
+                         "get_left_palm_camera_stream", "get_right_palm_camera_stream"],
             "vr": ["get_left_arm_pose_stream", "get_right_arm_pose_stream",
                    "get_head_pose_stream", "get_left_arm_pose_related_stream",
-                   "get_right_arm_pose_related_stream", "get_head_pose_related_stream"],
+                   "get_right_arm_pose_related_stream", "get_head_pose_related_stream",
+                   "get_head_camera_stream", "set_control_enabled"],
         }
         for service, names in methods.items():
             handle = getattr(robot, service, None)
@@ -33,7 +35,7 @@ def main():
             for name in names:
                 if not callable(getattr(handle, name, None)):
                     raise RuntimeError(f"SDK is missing {service}.{name}")
-        print("Device connection and 12 local SDK methods: OK")
+        print(f"Device connection and {sum(len(names) for names in methods.values())} local SDK methods: OK")
 
 
 if __name__ == "__main__":
