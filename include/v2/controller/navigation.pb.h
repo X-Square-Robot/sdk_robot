@@ -36,6 +36,7 @@
 #include "v2/common/data_results.pb.h"
 #include "v2/common/file_transfer.pb.h"
 #include "v2/common/result.pb.h"
+#include "v2/controller/navigation_parameters.pb.h"
 // @@protoc_insertion_point(includes)
 #include <google/protobuf/port_def.inc>
 #define PROTOBUF_INTERNAL_EXPORT_v2_2fcontroller_2fnavigation_2eproto

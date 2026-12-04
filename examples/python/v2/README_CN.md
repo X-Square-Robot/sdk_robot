@@ -12,6 +12,11 @@
 - 流式接口的每个响应同样是 `SdkResult`；
 - 控制示例均执行 Set -> Get，并断言读取值与设置值一致。
 
+三指灵巧手的关节控制和相机获取示例位于 [Quanta X1](quanta_x1/twindex-3f/)
+和 [Quanta X3](quanta_x3/twindex-3f/)，用法见 [TwinDEX 3F](TWINDEX_3F.md)。
+
+三指外骨骼与 VR 的读取和控制开关示例见 [TwinDEX-3FUMI-Plus](TwinDEX-3FUMI-Plus/README.md)。
+
 ## 运行单个示例
 
 录制式采集与对应回放集中在 [`data_collection_v2/`](data_collection_v2/SDK2_RECORDING_CN.md)：
@@ -78,6 +83,8 @@ python3 -m examples.python.v2.verify_all --server 127.0.0.1:55051 --model cx002
 用 `--save-dir` 保存解码图像或原始编码帧。
 
 ## 采集数据回放
+
+流式采集示例使用消息的 `header.stamp` 对齐数据。原生 v2 对象的 `stamp_ns` 表示同一个时间戳。消息头缺失或时间戳为零时，示例对该样本使用本机接收时间，每次录制按通道告警一次，并在 `episode.json` 的 `receipt_time_fallback_streams` 中列出受影响的通道。接收时间包含传输延迟，客户端和设备时钟需要同步。
 
 普通和 `data_collection_v2` 的 Python/C++ 回放共用 `examples/config/replay_joint_limits.conf`，
 根据连接机型裁剪实际发送的头部、左右臂、腰部关节位置，以及 Quanta X1 的升降位置。

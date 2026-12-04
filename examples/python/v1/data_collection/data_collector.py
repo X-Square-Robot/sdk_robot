@@ -322,6 +322,11 @@ class DataCollector:
 
         # Data collection statistics - dynamically create counters for each enabled sensor
         self.stats = {
+            'image_count': defaultdict(int),
+            'depth_count': 0,
+            'state_count': 0,
+            'action_count': 0,
+            'imu_count': 0,
             'start_time': None,
             'last_update': None
         }
@@ -332,6 +337,7 @@ class DataCollector:
         for cam in self.camera_names:
             self.stats[f'{cam}_count'] = 0
         self.stats_lock = threading.Lock()
+        self._receipt_time_streams = set()
 
         # Joint name mapping
         self.joint_names = None
@@ -342,6 +348,8 @@ class DataCollector:
 
         # Camera data detection - record the last time each camera received data
         self.camera_last_data_time = {cam: None for cam in self.camera_names}
+        self.camera_packet_count = defaultdict(int)
+        self.camera_last_error = {}
         self.camera_data_check_interval = 1.0  # Check interval (seconds)
         self.camera_data_timeout = 5.0  # Timeout (seconds) - error if no data within 5 seconds
         self.camera_monitor_thread = None
@@ -405,6 +413,7 @@ class DataCollector:
 
         # A new episode must not reuse files while old workers still own them.
         self._stop_all_threads()
+        self._receipt_time_streams.clear()
 
         # Start various data collection threads
         threads = []
@@ -534,8 +543,14 @@ class DataCollector:
 
         # Initialize statistics
         with self.stats_lock:
-            self.stats['start_time'] = time.time()
-            self.stats['last_update'] = time.time()
+            self.stats['start_time'] = self.stats['last_update'] = time.time()
+            for key, value in self.stats.items():
+                if key.endswith('_count'):
+                    self.stats[key] = defaultdict(int) if isinstance(value, dict) else 0
+            for cam in self.camera_names:
+                self.camera_last_data_time[cam] = None
+            self.camera_packet_count.clear()
+            self.camera_last_error.clear()
 
         # Save thread information
         self.thread_info = []
@@ -578,36 +593,7 @@ class DataCollector:
         else:
             print(f"  - Image streams: ✗ (not enabled)")
 
-        # Reset camera data time tracking
-        with self.stats_lock:
-            for cam in self.camera_names:
-                self.camera_last_data_time[cam] = None
-
-        # Start camera data monitoring thread
         self._start_camera_monitor()
-
-        # Reset statistics - reset all count statistics
-        with self.stats_lock:
-            # Reset all statistics ending with _count
-            for key in list(self.stats.keys()):
-                if key.endswith('_count'):
-                    if isinstance(self.stats[key], dict):
-                        # If dictionary type (e.g., image_count), reset to defaultdict(int)
-                        self.stats[key] = defaultdict(int)
-                    else:
-                        # If numeric type, reset to 0
-                        self.stats[key] = 0
-            # Ensure these fixed statistics exist
-            if 'state_count' not in self.stats:
-                self.stats['state_count'] = 0
-            if 'action_count' not in self.stats:
-                self.stats['action_count'] = 0
-            if 'image_count' not in self.stats:
-                self.stats['image_count'] = defaultdict(int)
-            if 'imu_count' not in self.stats:
-                self.stats['imu_count'] = 0
-            if 'depth_count' not in self.stats:
-                self.stats['depth_count'] = 0
 
     def stop_recording(self) -> Optional[Dict[str, Any]]:
         """Stop recording and save episode (stop all data collection threads)
@@ -739,7 +725,7 @@ class DataCollector:
                     joint_velocities = np.array(state_msg.velocity, dtype=np.float32).flatten() if hasattr(state_msg, 'velocity') and state_msg.velocity else None
                     joint_efforts = np.array(state_msg.effort, dtype=np.float32).flatten() if hasattr(state_msg, 'effort') and state_msg.effort else None
 
-                    timestamp = self._extract_timestamp_from_header(state_msg)
+                    timestamp = self._extract_timestamp_from_header(state_msg, "joint_states")
 
                     if self.is_recording:
                         # Ensure temporary file is created (only available after start_recording)
@@ -896,70 +882,39 @@ class DataCollector:
         """
         print(f"Starting {camera_name} stream...")
 
-        # Per-stream H.26x decoder (retains parameter sets / reference frames).
         decoder = H26xStreamDecoder()
-
+        stage = "subscribe"
         try:
-            stream = self._iter_stream(stream_func)
-
-            for frame_msg in stream:
-                # If not recording, exit loop
+            for frame_msg in self._iter_stream(stream_func):
                 if not self.is_recording:
                     break
+                if not frame_msg or not frame_msg.data:
+                    continue
+                with self.stats_lock:
+                    self.camera_packet_count[camera_name] += 1
 
-                # If not recording, exit loop (thread will stop)
-                if not self.is_recording:
-                    break
-
-                try:
-                    # Check if data is empty
-                    if not frame_msg or not frame_msg.data:
-                        continue
-
-                    # Decode image (JPEG/PNG directly, H.26x via stream decoder).
-                    img = self._decode_camera_frame(frame_msg, decoder)
-                    # H.26x streams yield no frame until a keyframe arrives; skip.
-                    if img is None:
-                        continue
-
-                    timestamp = self._extract_timestamp_from_header(frame_msg)
-
-                    if self.is_recording:
-                        # Write to temporary file (compressed as JPEG format to reduce storage space)
-                        try:
-                            with self.image_file_locks[camera_name]:
-                                if camera_name in self.image_temp_files:
-                                    # Compress image to JPEG format (bytes) to reduce storage space
-                                    # 720P uncompressed ~2.64MB, JPEG compressed ~200-500KB, can reduce 80-90% space
-                                    img_bytes_compressed = io.BytesIO()
-                                    img.save(img_bytes_compressed, 'JPEG', quality=self.image_quality)
-                                    img_bytes_compressed = img_bytes_compressed.getvalue()
-
-                                    # Store compressed image data and timestamp
-                                    pickle.dump((timestamp, img_bytes_compressed), self.image_temp_files[camera_name])
-                                    self.image_temp_files[camera_name].flush()
-
-                                    with self.stats_lock:
-                                        self.stats['image_count'][camera_name] += 1
-                                        # Update last time camera received data
-                                        self.camera_last_data_time[camera_name] = time.time()
-                        except Exception as e:
-                            print(f"❌ {camera_name} data processing error: {e}")
-                            print(f"   Data type: {type(frame_msg.data) if hasattr(frame_msg, 'data') else 'No data attribute'}")
-                            print(f"   Data content: {repr(frame_msg.data) if hasattr(frame_msg, 'data') else 'No data attribute'}")
-                            raise RuntimeError(f"{camera_name} data processing failed: {e}")
-
-                except Exception as e:
-                    if self._is_grpc_connection_error(e):
-                        self._handle_grpc_error_and_exit(camera_name, e)
-                    print(f"❌ {camera_name} stream processing error: {e}, time:{datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')}")
-                    raise RuntimeError(f"{camera_name} stream processing failed: {e}")
-
-        except Exception as e:
-            if self._is_grpc_connection_error(e):
-                self._handle_grpc_error_and_exit(camera_name, e)
-            print(f"❌ {camera_name} stream processing error: {e}, time:{datetime.now().strftime('%Y-%m-%d %H:%M:%S.%f')}")
-            raise RuntimeError(f"{camera_name} stream processing failed: {e}")
+                stage = "decode"
+                timestamp = self._extract_timestamp_from_header(frame_msg, camera_name)
+                img = self._decode_camera_frame(frame_msg, decoder)
+                if img is not None and self.is_recording:
+                    stage = "write JPEG"
+                    with self.image_file_locks[camera_name]:
+                        output = self.image_temp_files[camera_name]
+                        compressed = io.BytesIO()
+                        img.save(compressed, 'JPEG', quality=self.image_quality)
+                        pickle.dump((timestamp, compressed.getvalue()), output)
+                        output.flush()
+                    with self.stats_lock:
+                        self.stats['image_count'][camera_name] += 1
+                        self.camera_last_data_time[camera_name] = time.time()
+                        self.camera_last_error.pop(camera_name, None)
+                stage = "receive"
+        except Exception as exc:
+            with self.stats_lock:
+                self.camera_last_error[camera_name] = f"{stage} failed: {exc}"
+            if self._is_grpc_connection_error(exc):
+                self._handle_grpc_error_and_exit(camera_name, exc)
+            raise RuntimeError(f"{camera_name} {stage} failed: {exc}") from exc
 
     def _collect_depth_stream(self, camera_name, stream_func):
         """Collect depth video stream"""
@@ -983,7 +938,7 @@ class DataCollector:
                         continue
 
                     depth_bytes = bytes(frame_msg.data)
-                    timestamp = self._extract_timestamp_from_header(frame_msg)
+                    timestamp = self._extract_timestamp_from_header(frame_msg, camera_name)
 
                     if self.is_recording:
                         # Try multiple methods to process depth data
@@ -1085,7 +1040,7 @@ class DataCollector:
                         ]
                     }
 
-                    timestamp = self._extract_timestamp_from_header(imu_msg)
+                    timestamp = self._extract_timestamp_from_header(imu_msg, "chassis_imu")
 
                     if self.is_recording:
                         # Ensure temporary file is created (available after start_recording)
@@ -1127,7 +1082,7 @@ class DataCollector:
                     break
 
                 try:
-                    timestamp = self._extract_timestamp_from_header(depth_msg)
+                    timestamp = self._extract_timestamp_from_header(depth_msg, "depth_points")
 
                     if self.is_recording:
                         depth_info = {
@@ -1511,14 +1466,14 @@ class DataCollector:
             message: Prompt message before cleanup
         """
 
+        if message:
+            print(message, flush=True)
+
         # First step: stop all threads (to avoid writing to closed files)
         self._stop_all_threads()
 
         # Second step: clean up temporary files
         try:
-            if message:
-                print(message)
-
             self._cleanup_temp_files()
             print("Temporary files cleaned up")
         except Exception as e:
@@ -1576,25 +1531,22 @@ class DataCollector:
                         continue
 
                     last_data_time = self.camera_last_data_time.get(cam)
-                    if last_data_time is None:
-                        # Never received data, but only report error after recording time exceeds timeout
-                        if elapsed_time >= self.camera_data_timeout:
-                            cameras_without_data.append(cam)
-                    else:
-                        # Check if timeout
-                        time_since_last_data = current_time - last_data_time
-                        if time_since_last_data > self.camera_data_timeout:
-                            cameras_without_data.append(cam)
+                    if cam in self.camera_last_error:
+                        cameras_without_data.append(f"  - {cam}: {self.camera_last_error[cam]}")
+                    elif last_data_time is None:
+                        packets = self.camera_packet_count.get(cam, 0)
+                        # H.26x can deliver packets before the first decodable keyframe.
+                        if packets and elapsed_time < 2 * self.camera_data_timeout:
+                            continue
+                        reason = (f"{packets} packets received, no decoded frame written"
+                                  if packets else "no frame received")
+                        cameras_without_data.append(f"  - {cam}: {reason}")
+                    elif current_time - last_data_time > self.camera_data_timeout:
+                        cameras_without_data.append(
+                            f"  - {cam}: last frame written {current_time - last_data_time:.2f} seconds ago")
 
             if cameras_without_data and not self._stop_event.is_set():
-                error_msg = f"❌ Detected the following cameras have no data (timeout {self.camera_data_timeout} seconds):\n"
-                for cam in cameras_without_data:
-                    last_time = self.camera_last_data_time.get(cam)
-                    if last_time is None:
-                        error_msg += f"  - {cam}: Never received data\n"
-                    else:
-                        time_since = current_time - last_time
-                        error_msg += f"  - {cam}: Last data time {time_since:.2f} seconds ago\n"
+                error_msg = "❌ Camera recording timed out:\n" + "\n".join(cameras_without_data) + "\n"
                 error_msg += "Process will exit..."
                 # Clean up temporary files before exiting
                 self._cleanup_before_exit(error_msg)
@@ -1680,7 +1632,7 @@ class DataCollector:
                     break
 
                 try:
-                    timestamp = self._extract_timestamp_from_header(joint_state_msg)
+                    timestamp = self._extract_timestamp_from_header(joint_state_msg, queue_name)
                     message_count += 1
 
                     # The first time the message is received, save the joint names
@@ -1740,7 +1692,7 @@ class DataCollector:
                     break
 
                 try:
-                    timestamp = self._extract_timestamp_from_header(pose_msg)
+                    timestamp = self._extract_timestamp_from_header(pose_msg, queue_name)
                     if self.is_recording:
                         pose_data = {
                             'position': {
@@ -1863,7 +1815,7 @@ class DataCollector:
                     break
 
                 try:
-                    timestamp = self._extract_timestamp_from_header(msg)
+                    timestamp = self._extract_timestamp_from_header(msg, queue_name)
                     if self.is_recording:
                         # Store original message data
                         data = {
@@ -1948,15 +1900,25 @@ class DataCollector:
 
         print("================\n")
 
-    def _extract_timestamp_from_header(self, msg):
-        """Extract timestamp from the header of the message"""
-        if hasattr(msg, 'header') and hasattr(msg.header, 'stamp'):
-            sec = msg.header.stamp.sec
-            nanosec = msg.header.stamp.nanosec
-            return float(sec) + float(nanosec) / 1e9
+    def _extract_timestamp_from_header(self, msg, stream_name):
+        """Prefer the acquisition stamp and report streams using local receipt time."""
+        stamp = getattr(getattr(msg, "header", None), "stamp", None)
+        if stamp is not None:
+            stamp_ns = stamp.sec * 1_000_000_000 + stamp.nanosec
         else:
-            # If there is no header, use local timestamp (compatible with old format)
-            return time.time()
+            # Native SDK bindings expose header.stamp directly as nanoseconds.
+            stamp_ns = getattr(msg, "stamp_ns", None)
+        if stamp_ns:
+            return stamp_ns / 1_000_000_000
+
+        received_at = time.time()
+        with self.stats_lock:
+            if stream_name not in self._receipt_time_streams:
+                self._receipt_time_streams.add(stream_name)
+                reason = "missing" if stamp_ns is None else "zero"
+                print(f"Warning: {stream_name} has {reason} header.stamp. "
+                      "Using local receipt time for unstamped samples.", file=sys.stderr, flush=True)
+        return received_at
 
     def _get_enabled_data_mapping(self):
         """Get the mapping of enabled configuration items to data key names
@@ -2742,12 +2704,6 @@ class DataCollector:
             print("Error: data collection validation failed, some enabled data items have no actual data")
             return None
 
-        # Optionally persist the pre-alignment raw streams before temp files are
-        # cleaned up. Done after validation so we don't leave raw_data for an
-        # episode that ultimately fails to save.
-        if self.keep_raw_data:
-            self._save_raw_data(sensor_data)
-
         # Align data by timestamp interpolation
         print("Aligning data by timestamp interpolation...")
         episode_data = self._align_data_by_timestamp(sensor_data, images)
@@ -2755,6 +2711,12 @@ class DataCollector:
         if episode_data is None:
             print("⚠️  Warning: data alignment failed, return None")
             return None
+
+        # Optionally persist the pre-alignment raw streams before temp files are
+        # cleaned up. Done after validation so we don't leave raw_data for an
+        # episode that ultimately fails to save.
+        if self.keep_raw_data:
+            self._save_raw_data(sensor_data)
 
         # Note: when using video storage, do not clean up temporary files here, clean up after saving the video
         if not self.use_video_storage:
@@ -2799,6 +2761,9 @@ class DataCollector:
                         "pickled records; read with repeated pickle.load until EOF.",
                 "files": {},
             }
+
+            if self._receipt_time_streams:
+                manifest["receipt_time_fallback_streams"] = sorted(self._receipt_time_streams)
 
             copied = 0
             for name, temp_path in self.sensor_temp_paths.items():
@@ -2854,6 +2819,29 @@ class DataCollector:
         # 3) Last resort: any camera with data.
         return next(iter(available.values()))
 
+    @staticmethod
+    def _validate_feedback_timestamps(camera, target_times, sensor_data):
+        """Check feedback before interpolation can clamp a whole episode to one sample."""
+        def interval(name, times):
+            times = np.asarray(times, dtype=float)
+            if (not times.size or not np.isfinite(times).all() or (times <= 0).any()
+                    or (np.diff(times) < 0).any() or (len(target_times) > 1 and times[0] == times[-1])):
+                raise ValueError(f"{name}: unusable timestamps for {times.size} samples "
+                                 f"({times[:1]} .. {times[-1:]}). Check the source stamps.")
+            return times[0], times[-1]
+
+        start, end = interval(camera, target_times)
+        for side in ('left', 'right'):
+            for suffix in ('arm_end_pose', 'arm_joint_states', 'gripper_position', 'gripper_joint_states'):
+                name = f'{side}_{suffix}'
+                if name in sensor_data:
+                    first, last = interval(name, [sample[0] for sample in sensor_data[name]])
+                    overlap = min(last, end) - max(first, start)
+                    if overlap < 0 or (end > start and overlap == 0):
+                        raise ValueError(f"{name}: timestamps {first} .. {last} do not overlap "
+                                         f"{camera} {start} .. {end} across the recording. "
+                                         "Verify that the camera and feedback clocks are synchronized.")
+
     def _align_data_by_timestamp(self, sensor_data, images):
         """Align all data to a uniform time grid based on timestamp"""
 
@@ -2874,6 +2862,7 @@ class DataCollector:
         # Use the timestamp of the master camera as the baseline time line
         target_timestamps = [t for t, _ in images[head_camera_internal_name]]
         num_frames = len(target_timestamps)
+        self._validate_feedback_timestamps(head_camera_internal_name, target_timestamps, sensor_data)
 
         master_friendly = camera_name_mapping.get(head_camera_internal_name, head_camera_internal_name)
         print(f"   Use the timestamp of the master camera ({master_friendly}) as the baseline: {num_frames} frames")
@@ -3487,6 +3476,9 @@ class DataCollector:
             "storage_format": "video" if self.use_video_storage else "images",
             "frames": []
         }
+
+        if self._receipt_time_streams:
+            episode_json["receipt_time_fallback_streams"] = sorted(self._receipt_time_streams)
 
         # If using video storage, use ffmpeg to create video
         video_files = {}

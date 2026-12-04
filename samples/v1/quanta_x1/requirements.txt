@@ -1,0 +1,7 @@
+dnspython
+msgpack-numpy
+websockets
+scipy
+opencv-python
+matplotlib
+typer

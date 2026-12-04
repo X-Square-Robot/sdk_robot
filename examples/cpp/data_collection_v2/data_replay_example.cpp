@@ -4,7 +4,7 @@
 #include <string>
 
 #include "data_collection/replay.hpp"
-#include "start_check.hpp"
+#include "start_alignment.hpp"
 #include "interrupt.hpp"
 #include "sdk_mode_cleanup.hpp"
 
@@ -28,8 +28,9 @@ void Usage()
                  "  --max-lag-ms N  drop commands beyond this delay; 0 never drops (default: 0)\n"
                  "  --dry-run       print per-stream counts without connecting to a robot\n"
                  "  --check-only    read current state and check start without motion\n"
+                 "  --command-limits FILE  command bounds for this device (default: bundled)\n"
                  "  --start-check-config FILE  start tolerances (default: bundled replay.conf)\n"
-                 "  --yes           skip the confirmation before live replay\n"
+                 "  --yes           skip general prompt; recorded arms require explicit confirmation\n"
                  "Reads stream_*.pb from the rosbag converter's --replay-format both output.\n";
 }
 }  // namespace
@@ -48,7 +49,7 @@ int main(int argc, char** argv)
         std::string address = "127.0.0.1:55051", mode = "joint_pos";
         double speed = 1, max_lag_ms = 0;
         bool dry_run = false, yes = false, check_only = false;
-        std::filesystem::path start_config;
+        std::filesystem::path start_config, command_config;
         for (int i = 2; i < argc; ++i)
         {
             const std::string arg = argv[i];
@@ -68,6 +69,8 @@ int main(int argc, char** argv)
                 dry_run = true;
             else if (arg == "--check-only")
                 check_only = true;
+            else if (arg == "--command-limits")
+                command_config = value();
             else if (arg == "--start-check-config")
                 start_config = value();
             else if (arg == "--yes")
@@ -86,7 +89,9 @@ int main(int argc, char** argv)
         const auto recorded_model = sdk_examples::ManifestString(text, "model");
         if (dry_run)
         {
-            sdk_examples::ValidateReplayJointCommands(*episode, sdk_examples::ReplayJointLimits(recorded_model), mode == "joint_pos");
+            const sdk_examples::ReplayJointLimits limits(recorded_model, command_config);
+            sdk_examples::v2::PlanRecordingPoses(*episode, limits, mode == "joint_pos");
+            sdk_examples::ValidateReplayJointCommands(*episode, limits, mode == "joint_pos");
             sdk_examples::PrintReplayPlan(sdk_examples::AnalyzeEpisode(*episode, mode == "joint_pos"), mode == "joint_pos", speed, max_lag_ms);
             return 0;
         }
@@ -95,31 +100,49 @@ int main(int argc, char** argv)
             std::cout << "Nothing to replay for the selected mode; no connection or commands needed\n";
             return 0;
         }
-        if (!yes && !check_only)
-        {
-            std::cout << "Press Enter to start replay (Ctrl+C to cancel)..." << std::flush;
-            std::string line;
-            if (!std::getline(std::cin, line)) return 1;
-        }
         if (x2robot::examples::ExitRequestedBySignal()) return 130;
         auto connected = x2robot::sdk::Robot::Create(address, true);
         if (!connected.Ok()) throw std::runtime_error(connected.ErrorValue().error_message);
         robot = std::move(connected.Value());
         if (!recorded_model.empty() && recorded_model != robot->ModelName())
             throw std::runtime_error("recorded model differs from the connected robot");
-        sdk_examples::ValidateReplayJointCommands(*episode, sdk_examples::ReplayJointLimits(robot->ModelName()), mode == "joint_pos", check_only);
-        sdk_examples::v2::CheckStartState(*robot, *episode, mode == "joint_pos", start_limits);
-        if (check_only)
+        const bool joint_mode = mode == "joint_pos";
+        const sdk_examples::ReplayJointLimits joint_limits(robot->ModelName(), command_config);
+        sdk_examples::v2::PlanRecordingPoses(*episode, joint_limits, joint_mode);
+        sdk_examples::ValidateReplayJointCommands(*episode, joint_limits, joint_mode, check_only);
+        const auto first = sdk_examples::v2::FirstRecords(*episode, joint_mode);
+        const bool has_arms = sdk_examples::v2::ShowArmStartTargets(first, joint_limits);
+        const auto samples = sdk_examples::v2::ReadStartState(*robot, first, joint_mode, start_limits, joint_limits, true);
+        if (check_only) {
+            sdk_examples::v2::RequireStartMatch(samples);
             std::cout << "PASS: start check only; no motion commands sent\n";
-        else
-        {
+        } else {
+            if (has_arms) {
+                std::cout << "Are the recorded arms at the displayed start poses? Type yes to confirm and begin replay: " << std::flush;
+                std::string answer;
+                if (!std::getline(std::cin, answer) || sdk_recording::Trim(answer) != "yes") {
+                    std::cout << "Replay cancelled before motion." << std::endl;
+                    return 1;
+                }
+            } else if (!yes) {
+                std::cout << "Press Enter to align to the recorded start and replay "
+                             "(check clear travel and odometry origin; Ctrl+C to cancel)..." << std::flush;
+                std::string line;
+                if (!std::getline(std::cin, line)) return 1;
+            }
+            if (has_arms || !yes) sdk_examples::v2::ReadStartState(*robot, first, joint_mode, start_limits, joint_limits, false);
+            if (x2robot::examples::ExitRequestedBySignal()) return 130;
+            const auto align_before_playback = [&](const sdk_examples::SendStartRecord& send) {
+                sdk_examples::v2::AlignStart(*robot, first, joint_mode, start_limits, joint_limits, send);
+            };
             x2robot::examples::RegisterIdleRestoreOnCtrlC(robot);
             sdk_examples::ReplayBehavior options;
             options.velocity_chassis_tracking = true;
             options.warn_and_continue = true;
             options.recorded_parts_only = true;
+            options.command_limits = joint_limits;
             sdk_examples::EpisodeReplayer replayer(*robot, options);
-            code = replayer.Replay(*episode, mode, speed, &x2robot::examples::ExitRequested(), max_lag_ms) ? 0 : 1;
+            code = replayer.Replay(*episode, mode, speed, &x2robot::examples::ExitRequested(), max_lag_ms, true, align_before_playback) ? 0 : 1;
         }
     }
     catch (const std::exception& error)

@@ -16,6 +16,13 @@ class VR final : public client::detail::GrpcServiceClient<::xr::sdk::v2::VR>
     {
     }
 
+    SdkResult<void> SetControlEnabled(bool enabled, Deadline deadline = Deadline{3000}) const
+    {
+        ::xr::sdk::v2::VRControlEnabledParam request;
+        request.set_enabled(enabled);
+        return UnaryVoid<::xr::sdk::v2::EmptyResult>(request, &Stub::SetControlEnabled, deadline, "SetControlEnabled");
+    }
+
     SdkResult<ResultStreamHandle<::geometry_msgs::PoseStamped>> GetLeftArmPoseStream(Deadline deadline = Deadline{3000}) const
     {
         ::google::protobuf::Empty request;
@@ -56,6 +63,12 @@ class VR final : public client::detail::GrpcServiceClient<::xr::sdk::v2::VR>
         ::google::protobuf::Empty request;
         return this->template ServerStream<::geometry_msgs::PoseStamped, ::xr::sdk::v2::PoseStampedResult>(request, &Stub::GetHeadPoseRelatedStream,
                                                                                                            deadline, "GetHeadPoseRelatedStream");
+    }
+    SdkResult<ResultStreamHandle<::sensor_msgs::CompressedImage>> GetHeadCameraStream(Deadline deadline = Deadline{3000}) const
+    {
+        ::google::protobuf::Empty request;
+        return this->template ServerStream<::sensor_msgs::CompressedImage, ::xr::sdk::v2::CompressedImageResult>(request, &Stub::GetHeadCameraStream,
+                                                                                                                 deadline, "GetHeadCameraStream");
     }
 };
 
