@@ -1,9 +1,7 @@
 // Counterpart of python/v1/quanta_x1/lift_control.py.
-#include <atomic>
 #include "interrupt.hpp"
 #include "sdk_mode_cleanup.hpp"
 #include <chrono>
-#include <csignal>
 #include <iostream>
 #include <string>
 #include <thread>
@@ -12,13 +10,7 @@
 using x2robot::sdk::Robot;
 using x2robot::sdk::SdkResult;
 using namespace std::chrono_literals;
-namespace {
-std::atomic_bool stop{false};
-void sig(int signal)
-{
-    x2robot::examples::RequestExitOnCtrlC(signal);
-}
-}  // namespace
+
 template <typename T>
 bool check(const SdkResult<T>& r, const char* n)
 {
@@ -30,7 +22,6 @@ int main(int argc, char** argv)
 {
     std::string address = argc > 1 ? argv[1] : "127.0.0.1:55051", action = argc > 2 ? argv[2] : "move", direction = argc > 3 ? argv[3] : "down";
     double distance = argc > 4 ? std::stod(argv[4]) : 0.05;
-    std::signal(SIGINT, sig);
     auto c = Robot::Create(address, true);
     if (!check(c, "Robot.Create")) return 1;
     auto robot = std::move(c.Value());
@@ -66,9 +57,10 @@ int main(int argc, char** argv)
         if (o.Ok())
         {
             auto s = std::move(o.Value());
-            while (!stop)
+            while (!x2robot::examples::ExitRequestedBySignal())
             {
                 auto v = s->Read(2s);
+                if (x2robot::examples::InterruptedDuringRead(v)) break;
                 if (!check(v, "Lift stream read")) { ok = false; break; }
                 std::cout << "joint_state: " << v.Value().ShortDebugString() << '\n';
             }

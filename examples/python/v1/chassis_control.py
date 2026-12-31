@@ -335,7 +335,7 @@ def restore_idle_mode(robot):
 
 
 def main(
-    server: Annotated[str, typer.Option(help="server address, e.g., localhost:50051")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="server address, e.g., localhost:55051")] = "localhost:55051",
     control_mode: Annotated[str, typer.Option(help="control mode: map, map_cancel, keyboard")] = "keyboard",
 ):
     robot = connect(f"x2://{server}")

@@ -161,7 +161,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", nargs="?", choices=("play", "replay", "stop", "stream", "verify"), default="play")
     parser.add_argument("value", nargs="?", help="source path/URL, resource id, or play id")
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument("--volume", type=int, default=80)
     parser.add_argument("--priority", type=int, choices=(0, 1, 2), default=2)
     parser.add_argument("--block", action="store_true")

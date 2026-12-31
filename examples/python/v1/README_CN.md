@@ -10,7 +10,7 @@ python check_connect.py --server 127.0.0.1:55051
 python navigation.py list --server 127.0.0.1:55051
 ```
 
-旧调用方式不变；连接 SDK2 时显式指定其端口 `55051`，而不是下面旧示例中的默认 `50051`。远程地址使用实际可达的 SDK2 地址或 SSH 转发端口。
+兼容 v1 接口的示例默认使用 SDK2 端口 `55051`。连接远程服务或使用 SSH 端口转发时，可用 `--server 主机:端口` 指定实际地址。
 
 `requirements.txt` 仅安装 Python 依赖。相机显示还需要桌面/X11（无显示器时可用 Xvfb）及 OpenCV 所需的 libGL/GLib；采数导出视频需要系统安装 `ffmpeg`。控制类示例可能切换模式并产生大幅运动，不要在无人看护的真机上直接运行。
 
@@ -34,35 +34,35 @@ python navigation.py list --server 127.0.0.1:55051
 
 ```bash
 # 读取机器人上所有相机（各抓一帧）；可选保存/显示可解码的帧
-python3 camera.py all --server 192.168.10.1:50051
-python3 camera.py all --server 192.168.10.1:50051 --save-dir ./snapshots --show
+python3 camera.py all --server 192.168.10.1:55051
+python3 camera.py all --server 192.168.10.1:55051 --save-dir ./snapshots --show
 
 # 头部 RGB 图像
-python3 camera.py head rgb-image --server 192.168.10.1:50051
+python3 camera.py head rgb-image --server 192.168.10.1:55051
 
 # 头部相机深度图
-python3 camera.py head depth-image --server 192.168.10.1:50051
+python3 camera.py head depth-image --server 192.168.10.1:55051
 
 # 头部 左眼 / 右眼 图像（双目相机构型）
-python3 camera.py head left-eye-image --server 192.168.10.1:50051
-python3 camera.py head right-eye-image --server 192.168.10.1:50051
+python3 camera.py head left-eye-image --server 192.168.10.1:55051
+python3 camera.py head right-eye-image --server 192.168.10.1:55051
 
 # 头部 RGB / 深度 / 眼 视频流
-python3 camera.py head rgb-stream --server 192.168.10.1:50051
-python3 camera.py head depth-stream --server 192.168.10.1:50051
-python3 camera.py head left-eye-stream --server 192.168.10.1:50051
+python3 camera.py head rgb-stream --server 192.168.10.1:55051
+python3 camera.py head depth-stream --server 192.168.10.1:55051
+python3 camera.py head left-eye-stream --server 192.168.10.1:55051
 
 # 左臂 腕部 单张图像 / 视频流
-python3 camera.py left-arm raw-image --server 192.168.10.1:50051
-python3 camera.py left-arm stream --server 192.168.10.1:50051
+python3 camera.py left-arm raw-image --server 192.168.10.1:55051
+python3 camera.py left-arm stream --server 192.168.10.1:55051
 
 # 左臂 肘部 单张图像 / 视频流（双目相机构型）
-python3 camera.py left-arm elbow-image --server 192.168.10.1:50051
-python3 camera.py left-arm elbow-stream --server 192.168.10.1:50051
+python3 camera.py left-arm elbow-image --server 192.168.10.1:55051
+python3 camera.py left-arm elbow-stream --server 192.168.10.1:55051
 
 # 右臂用法相同
-python3 camera.py right-arm raw-image --server 192.168.10.1:50051
-python3 camera.py right-arm elbow-image --server 192.168.10.1:50051
+python3 camera.py right-arm raw-image --server 192.168.10.1:55051
+python3 camera.py right-arm elbow-image --server 192.168.10.1:55051
 ```
 
 ---
@@ -84,9 +84,9 @@ python3 camera.py right-arm elbow-image --server 192.168.10.1:50051
 
 ```bash
 # 键盘控制
-python3 chassis_control.py --server 192.168.10.1:50051 --control_mode keyboard
+python3 chassis_control.py --server 192.168.10.1:55051 --control_mode keyboard
 # 地图控制，会自动转圈建图
-python3 chassis_control.py --server 192.168.10.1:50051 --control_mode map
+python3 chassis_control.py --server 192.168.10.1:55051 --control_mode map
 ```
 
 > **注意：** 机器人在充电状态下调用底盘移动相关接口（含 `move_by_velocity()` 及本示例中的键盘/地图控制）无法移动机器人。
@@ -102,7 +102,7 @@ python3 chassis_control.py --server 192.168.10.1:50051 --control_mode map
 **使用方法:**
 
 ```bash
-python check_connect.py --server 192.168.10.1:50051
+python check_connect.py --server 192.168.10.1:55051
 ```
 
 ---
@@ -122,11 +122,13 @@ python check_connect.py --server 192.168.10.1:50051
 **脚本:**
 
 - `examples/desktop/master_arm_control.py`
-  - 默认 server：`192.168.10.1:50051`
-  - 默认 model：`desktop`
-- `examples/quanta_x1/master_arm_control.py`
-  - 默认 server：`192.168.10.1:50051`
+  - 默认 server：`192.168.10.1:55051`
   - 默认 model：`auto`
+- `examples/quanta_x1/master_arm_control.py`
+  - 默认 server：`192.168.10.1:55051`
+  - 默认 model：`auto`
+
+默认自动识别设备。手动选择时，独立主臂支架用 `quanta_x1_master`，Quanta X1 整机用 `quanta_x1`，Desktop 用 `desktop`。若环境中设置过 `X2ROBOT_MODEL`，传 `--model auto` 即可使用自动识别。
 
 **使用方法:**
 
@@ -154,7 +156,7 @@ python3 desktop/master_arm_control.py \
 
 # Desktop: 右主臂移动到指定末端位姿
 python3 desktop/master_arm_control.py \
-  --server 192.168.10.1:50051 \
+  --server 192.168.10.1:55051 \
   --arm right \
   --action move \
   --mode end-pose \
@@ -163,15 +165,15 @@ python3 desktop/master_arm_control.py \
 
 # Quanta X1: 只读左主臂
 python3 quanta_x1/master_arm_control.py \
-  --server 192.168.10.1:50051 \
-  --model quanta_x1 \
+  --server 192.168.10.1:55051 \
+  --model auto \
   --arm left \
   --action read
 
 # Quanta X1: 左主臂末端 z +2cm，随后回原
 python3 quanta_x1/master_arm_control.py \
-  --server 192.168.10.1:50051 \
-  --model quanta_x1 \
+  --server 192.168.10.1:55051 \
+  --model auto \
   --arm left \
   --action move \
   --mode end-pose \
@@ -196,13 +198,13 @@ python3 quanta_x1/master_arm_control.py \
 
 ```bash
 # 紧急停止
-python3 robot_control.py --action stop --server 192.168.10.1:50051
+python3 robot_control.py --action stop --server 192.168.10.1:55051
 
 # 从紧急停止恢复
-python3 robot_control.py --action recover --server 192.168.10.1:50051
+python3 robot_control.py --action recover --server 192.168.10.1:55051
 
 # 回零（默认操作）
-python3 robot_control.py --action homing --server 192.168.10.1:50051
+python3 robot_control.py --action homing --server 192.168.10.1:55051
 ```
 
 ---
@@ -218,7 +220,7 @@ python3 robot_control.py --action homing --server 192.168.10.1:50051
 **使用方法:**
 
 ```bash
-python3 robot_status.py --server 192.168.10.1:50051
+python3 robot_status.py --server 192.168.10.1:55051
 ```
 
 **API 示例:**
@@ -226,7 +228,7 @@ python3 robot_status.py --server 192.168.10.1:50051
 ```python
 from x2robot import connect
 
-robot = connect("x2://192.168.10.1:50051")
+robot = connect("x2://192.168.10.1:55051")
 
 # 查询全部状态字段
 result = robot.get_robot_status()
@@ -261,7 +263,7 @@ from x2robot import connect
 from x2robot.action_data_collection import DataCollector
 from x2robot.collection_config import CollectionConfigPresets
 
-robot = connect("x2://192.168.10.1:50051")
+robot = connect("x2://192.168.10.1:55051")
 
 # 使用预设配置
 collector = DataCollector(
@@ -287,14 +289,18 @@ collector.stop_recording()
 **功能说明:**
 
 - `create_collection_config_for_quanta_x1()`
-- `create_collection_config_for_quanta_x2()`
+- `create_collection_config_for_quanta_x2(robot)`
 - `create_collection_config_for_desktop()`
 
 **使用方法:**
 
 ```bash
-python3 data_collection_example.py  # 服务器地址，如 localhost:50051
+python3 data_collection_example.py  # 服务器地址，如 localhost:55051
 ```
+
+CX002 会逐侧探测夹爪反馈。C 夹爪保存位置，G 夹爪保存关节状态。
+
+流式采集示例使用消息的 `header.stamp` 对齐数据。原生 v2 对象的 `stamp_ns` 表示同一个时间戳。消息头缺失或时间戳为零时，示例对该样本使用本机接收时间，每次录制按通道告警一次，并在 `episode.json` 的 `receipt_time_fallback_streams` 中列出受影响的通道。接收时间包含传输延迟，客户端和设备时钟需要同步。
 
 ---
 
@@ -319,7 +325,7 @@ python3 data_collection_example.py  # 服务器地址，如 localhost:50051
 **使用方法:**
 
 ```bash
-python3 data_replay_example.py ./collected_data/episode_0000/ --server 192.168.10.1:50051 --mode end_pose
+python3 data_replay_example.py ./collected_data/episode_0000/ --server 192.168.10.1:55051 --mode end_pose
 ```
 
 ---
@@ -337,9 +343,9 @@ python3 data_replay_example.py ./collected_data/episode_0000/ --server 192.168.1
 
 ```bash
 # 单次读取
-python3 depth_points.py --action single --server 192.168.10.1:50051
+python3 depth_points.py --action single --server 192.168.10.1:55051
 # 流式读取
-python3 depth_points.py --action stream --server 192.168.10.1:50051
+python3 depth_points.py --action stream --server 192.168.10.1:55051
 ```
 
 ---
@@ -357,9 +363,9 @@ python3 depth_points.py --action stream --server 192.168.10.1:50051
 
 ```bash
 # 获取头部关节电机状态数据流
-python3 head_control.py --action stream --server 192.168.10.1:50051
+python3 head_control.py --action stream --server 192.168.10.1:55051
 # 控制头部移动
-python3 head_control.py --action move --server 192.168.10.1:50051
+python3 head_control.py --action move --server 192.168.10.1:55051
 ```
 
 ---
@@ -378,9 +384,9 @@ python3 head_control.py --action move --server 192.168.10.1:50051
 
 ```bash
 # 获取单次数据
-python3 imu.py --action single --server 192.168.10.1:50051
+python3 imu.py --action single --server 192.168.10.1:55051
 # 持续流式获取
-python3 imu.py --action stream --server 192.168.10.1:50051
+python3 imu.py --action stream --server 192.168.10.1:55051
 ```
 
 ---
@@ -401,14 +407,14 @@ Quanta X1 机械臂控制示例，其他机型请勿使用该示例
 
 ```bash
 # 通过末端位姿模式控制左臂
-python3 quanta_x1/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm left
+python3 quanta_x1/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm left
 # 通过关节角度控制右臂
-python3 quanta_x1/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm right
+python3 quanta_x1/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm right
 
 # 获取左臂关节状态流
-python3 quanta_x1/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm left --action stream
+python3 quanta_x1/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm left --action stream
 # 获取右臂末端位姿流
-python3 quanta_x1/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm right --action stream
+python3 quanta_x1/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm right --action stream
 ```
 
 ---
@@ -426,9 +432,9 @@ python3 quanta_x1/arm_control.py --server 192.168.10.1:50051 --mode end_pose --a
 
 ```bash
 # 获取左夹爪关节状态
-python3 quanta_x1/gripper_control.py --action stream --server 192.168.10.1:50051 --gripper left
+python3 quanta_x1/gripper_control.py --action stream --server 192.168.10.1:55051 --gripper left
 # 控制左夹爪
-python3 quanta_x1/gripper_control.py --action move --server 192.168.10.1:50051 --gripper left
+python3 quanta_x1/gripper_control.py --action move --server 192.168.10.1:55051 --gripper left
 ```
 
 ---
@@ -446,12 +452,12 @@ python3 quanta_x1/gripper_control.py --action move --server 192.168.10.1:50051 -
 
 ```bash
 # 上升 0.05m
-python3 quanta_x1/lift_control.py --server 192.168.10.1:50051 --action move --direction up
+python3 quanta_x1/lift_control.py --server 192.168.10.1:55051 --action move --direction up
 # 下降 0.1m
-python3 quanta_x1/lift_control.py --server 192.168.10.1:50051 --action move --direction down --distance 0.1
+python3 quanta_x1/lift_control.py --server 192.168.10.1:55051 --action move --direction down --distance 0.1
 
 # 获取关节状态流
-python3 quanta_x1/lift_control.py --server 192.168.10.1:50051 --action stream
+python3 quanta_x1/lift_control.py --server 192.168.10.1:55051 --action stream
 ```
 
 ---
@@ -472,14 +478,14 @@ Quanta X2 机械臂控制示例，其他机型请勿使用该示例
 
 ```bash
 # 通过末端位姿模式控制左臂
-python3 quanta_x2/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm left
+python3 quanta_x2/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm left
 # 通过关节角度控制右臂
-python3 quanta_x2/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm right
+python3 quanta_x2/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm right
 
 # 获取左臂关节状态流
-python3 quanta_x2/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm left --action stream
+python3 quanta_x2/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm left --action stream
 # 获取右臂末端位姿流
-python3 quanta_x2/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm right --action stream
+python3 quanta_x2/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm right --action stream
 ```
 
 ---
@@ -504,13 +510,13 @@ python3 quanta_x2/arm_control.py --server 192.168.10.1:50051 --mode end_pose --a
 
 ```bash
 # 获取左夹爪关节状态
-python3 quanta_x2/gripper_control.py --action stream --server 192.168.10.1:50051 --gripper left
+python3 quanta_x2/gripper_control.py --action stream --server 192.168.10.1:55051 --gripper left
 
 # 控制左夹爪（默认 G 夹爪，range 0.0~1.89）
-python3 quanta_x2/gripper_control.py --action move --server 192.168.10.1:50051 --gripper left
+python3 quanta_x2/gripper_control.py --action move --server 192.168.10.1:55051 --gripper left
 
 # 控制左夹爪（C 夹爪，range 0.0~25.2）
-python3 quanta_x2/gripper_control.py --action move --server 192.168.10.1:50051 --gripper left --gripper-type c
+python3 quanta_x2/gripper_control.py --action move --server 192.168.10.1:55051 --gripper left --gripper-type c
 ```
 
 ---
@@ -528,7 +534,7 @@ Quanta X2 腰部控制示例，其他机型请勿使用该示例
 
 ```bash
 # 腰部不支持末端位姿控制
-python3 quanta_x2/waist_control.py --server 192.168.10.1:50051 --mode joint_pos
+python3 quanta_x2/waist_control.py --server 192.168.10.1:55051 --mode joint_pos
 ```
 
 ---
@@ -545,9 +551,9 @@ python3 quanta_x2/waist_control.py --server 192.168.10.1:50051 --mode joint_pos
 
 ```bash
 # 单次读取
-python3 radar.py --server 192.168.10.1:50051 --action single
+python3 radar.py --server 192.168.10.1:55051 --action single
 # 持续流式读取
-python3 radar.py --server 192.168.10.1:50051 --action stream
+python3 radar.py --server 192.168.10.1:55051 --action stream
 ```
 
 ---
@@ -561,7 +567,7 @@ python3 radar.py --server 192.168.10.1:50051 --action stream
 **使用方法:**
 
 ```bash
-python3 system.py --server 192.168.10.1:50051
+python3 system.py --server 192.168.10.1:55051
 ```
 
 ---
@@ -579,16 +585,16 @@ python3 system.py --server 192.168.10.1:50051
 
 ```bash
 # 单次读取单个传感器
-python3 tof.py --action sensor-1 --server 192.168.10.1:50051
+python3 tof.py --action sensor-1 --server 192.168.10.1:55051
 
 # 单次读取全部传感器
-python3 tof.py --action both --server 192.168.10.1:50051
+python3 tof.py --action both --server 192.168.10.1:55051
 
 # 流式读取单个传感器
-python3 tof.py --action sensor-1-stream --server 192.168.10.1:50051
+python3 tof.py --action sensor-1-stream --server 192.168.10.1:55051
 
 # 流式读取全部传感器
-python3 tof.py --action both-stream --server 192.168.10.1:50051
+python3 tof.py --action both-stream --server 192.168.10.1:55051
 ```
 
 ---
@@ -606,16 +612,16 @@ python3 tof.py --action both-stream --server 192.168.10.1:50051
 
 ```bash
 # 单次读取单个传感器
-python3 ultrasonic.py --action sensor-1 --server 192.168.10.1:50051
+python3 ultrasonic.py --action sensor-1 --server 192.168.10.1:55051
 
 # 单次读取全部传感器
-python3 ultrasonic.py --action all --server 192.168.10.1:50051
+python3 ultrasonic.py --action all --server 192.168.10.1:55051
 
 # 流式读取单个传感器
-python3 ultrasonic.py --action sensor-1-stream --server 192.168.10.1:50051
+python3 ultrasonic.py --action sensor-1-stream --server 192.168.10.1:55051
 
 # 流式读取全部传感器
-python3 ultrasonic.py --action all-stream --server 192.168.10.1:50051
+python3 ultrasonic.py --action all-stream --server 192.168.10.1:55051
 ```
 
 ---
@@ -636,14 +642,14 @@ python3 ultrasonic.py --action all-stream --server 192.168.10.1:50051
 
 ```bash
 # 通过末端位姿模式控制左臂
-python3 desktop/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm left
+python3 desktop/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm left
 # 通过关节角度控制右臂
-python3 desktop/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm right
+python3 desktop/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm right
 
 # 获取左臂关节状态流
-python3 desktop/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm left --action stream
+python3 desktop/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm left --action stream
 # 获取右臂末端位姿流
-python3 desktop/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm right --action stream
+python3 desktop/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm right --action stream
 ```
 
 ---
@@ -661,9 +667,9 @@ python3 desktop/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm
 
 ```bash
 # 获取左夹爪关节状态
-python3 desktop/gripper_control.py --action stream --server 192.168.10.1:50051 --gripper left
+python3 desktop/gripper_control.py --action stream --server 192.168.10.1:55051 --gripper left
 # 控制左夹爪
-python3 desktop/gripper_control.py --action move --server 192.168.10.1:50051 --gripper left
+python3 desktop/gripper_control.py --action move --server 192.168.10.1:55051 --gripper left
 ```
 
 ---

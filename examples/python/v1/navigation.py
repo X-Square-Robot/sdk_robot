@@ -15,7 +15,7 @@ def _print_result(result):
 def load(
     map_name: Annotated[str, typer.Argument(help="Logical map name on the robot")],
     map_path: Annotated[str, typer.Argument(help="Local directory containing the map files")],
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
 ):
     """Pack a local map directory and upload it to the robot."""
     robot = connect(f"x2://{server}")
@@ -28,7 +28,7 @@ def load(
 def export(
     map_name: Annotated[str, typer.Argument(help="Map name to fetch from the robot")],
     target_path: Annotated[str, typer.Argument(help="Local directory to extract into")],
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
 ):
     """Download a map from the robot and extract it into a local directory."""
     robot = connect(f"x2://{server}")
@@ -39,7 +39,7 @@ def export(
 
 @app.command(name="list")
 def list_maps(
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
 ):
     """List the saved map names on the robot."""
     robot = connect(f"x2://{server}")

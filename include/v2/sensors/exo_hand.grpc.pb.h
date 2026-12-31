@@ -70,24 +70,42 @@ class ExoHand final {
     std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::JointStateResult>> PrepareAsyncGetRightJointStateStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::JointStateResult>>(PrepareAsyncGetRightJointStateStreamRaw(context, request, cq));
     }
-    // Encoded camera frames, including the source format and timestamp.
-    std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>> GetLeftCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
-      return std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(GetLeftCameraStreamRaw(context, request));
+    // Encoded frames from each hand's thumb-index web space and palm.
+    std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>> GetLeftPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
+      return std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(GetLeftPurlicueCameraStreamRaw(context, request));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> AsyncGetLeftCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
-      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetLeftCameraStreamRaw(context, request, cq, tag));
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> AsyncGetLeftPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetLeftPurlicueCameraStreamRaw(context, request, cq, tag));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetLeftCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
-      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetLeftCameraStreamRaw(context, request, cq));
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetLeftPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetLeftPurlicueCameraStreamRaw(context, request, cq));
     }
-    std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>> GetRightCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
-      return std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(GetRightCameraStreamRaw(context, request));
+    std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>> GetRightPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
+      return std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(GetRightPurlicueCameraStreamRaw(context, request));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> AsyncGetRightCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
-      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetRightCameraStreamRaw(context, request, cq, tag));
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> AsyncGetRightPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetRightPurlicueCameraStreamRaw(context, request, cq, tag));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetRightCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
-      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetRightCameraStreamRaw(context, request, cq));
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetRightPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetRightPurlicueCameraStreamRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>> GetLeftPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
+      return std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(GetLeftPalmCameraStreamRaw(context, request));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> AsyncGetLeftPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetLeftPalmCameraStreamRaw(context, request, cq, tag));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetLeftPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetLeftPalmCameraStreamRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>> GetRightPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
+      return std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(GetRightPalmCameraStreamRaw(context, request));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> AsyncGetRightPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetRightPalmCameraStreamRaw(context, request, cq, tag));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetRightPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetRightPalmCameraStreamRaw(context, request, cq));
     }
     class async_interface {
      public:
@@ -98,9 +116,11 @@ class ExoHand final {
       virtual void GetRightJointState(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JointStateResult* response, std::function<void(::grpc::Status)>) = 0;
       virtual void GetRightJointState(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JointStateResult* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void GetRightJointStateStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::JointStateResult>* reactor) = 0;
-      // Encoded camera frames, including the source format and timestamp.
-      virtual void GetLeftCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) = 0;
-      virtual void GetRightCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) = 0;
+      // Encoded frames from each hand's thumb-index web space and palm.
+      virtual void GetLeftPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) = 0;
+      virtual void GetRightPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) = 0;
+      virtual void GetLeftPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) = 0;
+      virtual void GetRightPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) = 0;
     };
     typedef class async_interface experimental_async_interface;
     virtual class async_interface* async() { return nullptr; }
@@ -116,12 +136,18 @@ class ExoHand final {
     virtual ::grpc::ClientReaderInterface< ::xr::sdk::v2::JointStateResult>* GetRightJointStateStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) = 0;
     virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::JointStateResult>* AsyncGetRightJointStateStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
     virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::JointStateResult>* PrepareAsyncGetRightJointStateStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
-    virtual ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>* GetLeftCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) = 0;
-    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* AsyncGetLeftCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
-    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetLeftCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
-    virtual ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>* GetRightCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) = 0;
-    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* AsyncGetRightCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
-    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetRightCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>* GetLeftPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* AsyncGetLeftPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetLeftPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>* GetRightPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* AsyncGetRightPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetRightPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>* GetLeftPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* AsyncGetLeftPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetLeftPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>* GetRightPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* AsyncGetRightPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetRightPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
   };
   class Stub final : public StubInterface {
    public:
@@ -158,23 +184,41 @@ class ExoHand final {
     std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::JointStateResult>> PrepareAsyncGetRightJointStateStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::JointStateResult>>(PrepareAsyncGetRightJointStateStreamRaw(context, request, cq));
     }
-    std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>> GetLeftCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
-      return std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>>(GetLeftCameraStreamRaw(context, request));
+    std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>> GetLeftPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
+      return std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>>(GetLeftPurlicueCameraStreamRaw(context, request));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> AsyncGetLeftCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
-      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetLeftCameraStreamRaw(context, request, cq, tag));
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> AsyncGetLeftPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetLeftPurlicueCameraStreamRaw(context, request, cq, tag));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetLeftCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
-      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetLeftCameraStreamRaw(context, request, cq));
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetLeftPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetLeftPurlicueCameraStreamRaw(context, request, cq));
     }
-    std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>> GetRightCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
-      return std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>>(GetRightCameraStreamRaw(context, request));
+    std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>> GetRightPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
+      return std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>>(GetRightPurlicueCameraStreamRaw(context, request));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> AsyncGetRightCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
-      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetRightCameraStreamRaw(context, request, cq, tag));
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> AsyncGetRightPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetRightPurlicueCameraStreamRaw(context, request, cq, tag));
     }
-    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetRightCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
-      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetRightCameraStreamRaw(context, request, cq));
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetRightPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetRightPurlicueCameraStreamRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>> GetLeftPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
+      return std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>>(GetLeftPalmCameraStreamRaw(context, request));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> AsyncGetLeftPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetLeftPalmCameraStreamRaw(context, request, cq, tag));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetLeftPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetLeftPalmCameraStreamRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>> GetRightPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
+      return std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>>(GetRightPalmCameraStreamRaw(context, request));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> AsyncGetRightPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetRightPalmCameraStreamRaw(context, request, cq, tag));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetRightPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetRightPalmCameraStreamRaw(context, request, cq));
     }
     class async final :
       public StubInterface::async_interface {
@@ -185,8 +229,10 @@ class ExoHand final {
       void GetRightJointState(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JointStateResult* response, std::function<void(::grpc::Status)>) override;
       void GetRightJointState(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JointStateResult* response, ::grpc::ClientUnaryReactor* reactor) override;
       void GetRightJointStateStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::JointStateResult>* reactor) override;
-      void GetLeftCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) override;
-      void GetRightCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) override;
+      void GetLeftPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) override;
+      void GetRightPurlicueCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) override;
+      void GetLeftPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) override;
+      void GetRightPalmCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) override;
      private:
       friend class Stub;
       explicit async(Stub* stub): stub_(stub) { }
@@ -208,18 +254,26 @@ class ExoHand final {
     ::grpc::ClientReader< ::xr::sdk::v2::JointStateResult>* GetRightJointStateStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) override;
     ::grpc::ClientAsyncReader< ::xr::sdk::v2::JointStateResult>* AsyncGetRightJointStateStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) override;
     ::grpc::ClientAsyncReader< ::xr::sdk::v2::JointStateResult>* PrepareAsyncGetRightJointStateStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
-    ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>* GetLeftCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) override;
-    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* AsyncGetLeftCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) override;
-    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetLeftCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
-    ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>* GetRightCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) override;
-    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* AsyncGetRightCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) override;
-    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetRightCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>* GetLeftPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) override;
+    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* AsyncGetLeftPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) override;
+    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetLeftPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>* GetRightPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) override;
+    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* AsyncGetRightPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) override;
+    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetRightPurlicueCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>* GetLeftPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) override;
+    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* AsyncGetLeftPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) override;
+    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetLeftPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>* GetRightPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) override;
+    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* AsyncGetRightPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) override;
+    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetRightPalmCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
     const ::grpc::internal::RpcMethod rpcmethod_GetLeftJointState_;
     const ::grpc::internal::RpcMethod rpcmethod_GetLeftJointStateStream_;
     const ::grpc::internal::RpcMethod rpcmethod_GetRightJointState_;
     const ::grpc::internal::RpcMethod rpcmethod_GetRightJointStateStream_;
-    const ::grpc::internal::RpcMethod rpcmethod_GetLeftCameraStream_;
-    const ::grpc::internal::RpcMethod rpcmethod_GetRightCameraStream_;
+    const ::grpc::internal::RpcMethod rpcmethod_GetLeftPurlicueCameraStream_;
+    const ::grpc::internal::RpcMethod rpcmethod_GetRightPurlicueCameraStream_;
+    const ::grpc::internal::RpcMethod rpcmethod_GetLeftPalmCameraStream_;
+    const ::grpc::internal::RpcMethod rpcmethod_GetRightPalmCameraStream_;
   };
   static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
 
@@ -231,9 +285,11 @@ class ExoHand final {
     virtual ::grpc::Status GetLeftJointStateStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::JointStateResult>* writer);
     virtual ::grpc::Status GetRightJointState(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JointStateResult* response);
     virtual ::grpc::Status GetRightJointStateStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::JointStateResult>* writer);
-    // Encoded camera frames, including the source format and timestamp.
-    virtual ::grpc::Status GetLeftCameraStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* writer);
-    virtual ::grpc::Status GetRightCameraStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* writer);
+    // Encoded frames from each hand's thumb-index web space and palm.
+    virtual ::grpc::Status GetLeftPurlicueCameraStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* writer);
+    virtual ::grpc::Status GetRightPurlicueCameraStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* writer);
+    virtual ::grpc::Status GetLeftPalmCameraStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* writer);
+    virtual ::grpc::Status GetRightPalmCameraStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* writer);
   };
   template <class BaseClass>
   class WithAsyncMethod_GetLeftJointState : public BaseClass {
@@ -316,46 +372,86 @@ class ExoHand final {
     }
   };
   template <class BaseClass>
-  class WithAsyncMethod_GetLeftCameraStream : public BaseClass {
+  class WithAsyncMethod_GetLeftPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithAsyncMethod_GetLeftCameraStream() {
+    WithAsyncMethod_GetLeftPurlicueCameraStream() {
       ::grpc::Service::MarkMethodAsync(4);
     }
-    ~WithAsyncMethod_GetLeftCameraStream() override {
+    ~WithAsyncMethod_GetLeftPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status GetLeftCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetLeftPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    void RequestGetLeftCameraStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::CompressedImageResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+    void RequestGetLeftPurlicueCameraStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::CompressedImageResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncServerStreaming(4, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
-  class WithAsyncMethod_GetRightCameraStream : public BaseClass {
+  class WithAsyncMethod_GetRightPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithAsyncMethod_GetRightCameraStream() {
+    WithAsyncMethod_GetRightPurlicueCameraStream() {
       ::grpc::Service::MarkMethodAsync(5);
     }
-    ~WithAsyncMethod_GetRightCameraStream() override {
+    ~WithAsyncMethod_GetRightPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status GetRightCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetRightPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    void RequestGetRightCameraStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::CompressedImageResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+    void RequestGetRightPurlicueCameraStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::CompressedImageResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncServerStreaming(5, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
-  typedef WithAsyncMethod_GetLeftJointState<WithAsyncMethod_GetLeftJointStateStream<WithAsyncMethod_GetRightJointState<WithAsyncMethod_GetRightJointStateStream<WithAsyncMethod_GetLeftCameraStream<WithAsyncMethod_GetRightCameraStream<Service > > > > > > AsyncService;
+  template <class BaseClass>
+  class WithAsyncMethod_GetLeftPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_GetLeftPalmCameraStream() {
+      ::grpc::Service::MarkMethodAsync(6);
+    }
+    ~WithAsyncMethod_GetLeftPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetLeftPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetLeftPalmCameraStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::CompressedImageResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncServerStreaming(6, context, request, writer, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_GetRightPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_GetRightPalmCameraStream() {
+      ::grpc::Service::MarkMethodAsync(7);
+    }
+    ~WithAsyncMethod_GetRightPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetRightPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetRightPalmCameraStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::CompressedImageResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncServerStreaming(7, context, request, writer, new_call_cq, notification_cq, tag);
+    }
+  };
+  typedef WithAsyncMethod_GetLeftJointState<WithAsyncMethod_GetLeftJointStateStream<WithAsyncMethod_GetRightJointState<WithAsyncMethod_GetRightJointStateStream<WithAsyncMethod_GetLeftPurlicueCameraStream<WithAsyncMethod_GetRightPurlicueCameraStream<WithAsyncMethod_GetLeftPalmCameraStream<WithAsyncMethod_GetRightPalmCameraStream<Service > > > > > > > > AsyncService;
   template <class BaseClass>
   class WithCallbackMethod_GetLeftJointState : public BaseClass {
    private:
@@ -455,50 +551,94 @@ class ExoHand final {
       ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/)  { return nullptr; }
   };
   template <class BaseClass>
-  class WithCallbackMethod_GetLeftCameraStream : public BaseClass {
+  class WithCallbackMethod_GetLeftPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithCallbackMethod_GetLeftCameraStream() {
+    WithCallbackMethod_GetLeftPurlicueCameraStream() {
       ::grpc::Service::MarkMethodCallback(4,
           new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>(
             [this](
-                   ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetLeftCameraStream(context, request); }));
+                   ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetLeftPurlicueCameraStream(context, request); }));
     }
-    ~WithCallbackMethod_GetLeftCameraStream() override {
+    ~WithCallbackMethod_GetLeftPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status GetLeftCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetLeftPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    virtual ::grpc::ServerWriteReactor< ::xr::sdk::v2::CompressedImageResult>* GetLeftCameraStream(
+    virtual ::grpc::ServerWriteReactor< ::xr::sdk::v2::CompressedImageResult>* GetLeftPurlicueCameraStream(
       ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/)  { return nullptr; }
   };
   template <class BaseClass>
-  class WithCallbackMethod_GetRightCameraStream : public BaseClass {
+  class WithCallbackMethod_GetRightPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithCallbackMethod_GetRightCameraStream() {
+    WithCallbackMethod_GetRightPurlicueCameraStream() {
       ::grpc::Service::MarkMethodCallback(5,
           new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>(
             [this](
-                   ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetRightCameraStream(context, request); }));
+                   ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetRightPurlicueCameraStream(context, request); }));
     }
-    ~WithCallbackMethod_GetRightCameraStream() override {
+    ~WithCallbackMethod_GetRightPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status GetRightCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetRightPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    virtual ::grpc::ServerWriteReactor< ::xr::sdk::v2::CompressedImageResult>* GetRightCameraStream(
+    virtual ::grpc::ServerWriteReactor< ::xr::sdk::v2::CompressedImageResult>* GetRightPurlicueCameraStream(
       ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/)  { return nullptr; }
   };
-  typedef WithCallbackMethod_GetLeftJointState<WithCallbackMethod_GetLeftJointStateStream<WithCallbackMethod_GetRightJointState<WithCallbackMethod_GetRightJointStateStream<WithCallbackMethod_GetLeftCameraStream<WithCallbackMethod_GetRightCameraStream<Service > > > > > > CallbackService;
+  template <class BaseClass>
+  class WithCallbackMethod_GetLeftPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_GetLeftPalmCameraStream() {
+      ::grpc::Service::MarkMethodCallback(6,
+          new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetLeftPalmCameraStream(context, request); }));
+    }
+    ~WithCallbackMethod_GetLeftPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetLeftPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerWriteReactor< ::xr::sdk::v2::CompressedImageResult>* GetLeftPalmCameraStream(
+      ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_GetRightPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_GetRightPalmCameraStream() {
+      ::grpc::Service::MarkMethodCallback(7,
+          new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetRightPalmCameraStream(context, request); }));
+    }
+    ~WithCallbackMethod_GetRightPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetRightPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerWriteReactor< ::xr::sdk::v2::CompressedImageResult>* GetRightPalmCameraStream(
+      ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/)  { return nullptr; }
+  };
+  typedef WithCallbackMethod_GetLeftJointState<WithCallbackMethod_GetLeftJointStateStream<WithCallbackMethod_GetRightJointState<WithCallbackMethod_GetRightJointStateStream<WithCallbackMethod_GetLeftPurlicueCameraStream<WithCallbackMethod_GetRightPurlicueCameraStream<WithCallbackMethod_GetLeftPalmCameraStream<WithCallbackMethod_GetRightPalmCameraStream<Service > > > > > > > > CallbackService;
   typedef CallbackService ExperimentalCallbackService;
   template <class BaseClass>
   class WithGenericMethod_GetLeftJointState : public BaseClass {
@@ -569,35 +709,69 @@ class ExoHand final {
     }
   };
   template <class BaseClass>
-  class WithGenericMethod_GetLeftCameraStream : public BaseClass {
+  class WithGenericMethod_GetLeftPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithGenericMethod_GetLeftCameraStream() {
+    WithGenericMethod_GetLeftPurlicueCameraStream() {
       ::grpc::Service::MarkMethodGeneric(4);
     }
-    ~WithGenericMethod_GetLeftCameraStream() override {
+    ~WithGenericMethod_GetLeftPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status GetLeftCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetLeftPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
   };
   template <class BaseClass>
-  class WithGenericMethod_GetRightCameraStream : public BaseClass {
+  class WithGenericMethod_GetRightPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithGenericMethod_GetRightCameraStream() {
+    WithGenericMethod_GetRightPurlicueCameraStream() {
       ::grpc::Service::MarkMethodGeneric(5);
     }
-    ~WithGenericMethod_GetRightCameraStream() override {
+    ~WithGenericMethod_GetRightPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status GetRightCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetRightPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_GetLeftPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_GetLeftPalmCameraStream() {
+      ::grpc::Service::MarkMethodGeneric(6);
+    }
+    ~WithGenericMethod_GetLeftPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetLeftPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_GetRightPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_GetRightPalmCameraStream() {
+      ::grpc::Service::MarkMethodGeneric(7);
+    }
+    ~WithGenericMethod_GetRightPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetRightPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
@@ -683,43 +857,83 @@ class ExoHand final {
     }
   };
   template <class BaseClass>
-  class WithRawMethod_GetLeftCameraStream : public BaseClass {
+  class WithRawMethod_GetLeftPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithRawMethod_GetLeftCameraStream() {
+    WithRawMethod_GetLeftPurlicueCameraStream() {
       ::grpc::Service::MarkMethodRaw(4);
     }
-    ~WithRawMethod_GetLeftCameraStream() override {
+    ~WithRawMethod_GetLeftPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status GetLeftCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetLeftPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    void RequestGetLeftCameraStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+    void RequestGetLeftPurlicueCameraStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncServerStreaming(4, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
-  class WithRawMethod_GetRightCameraStream : public BaseClass {
+  class WithRawMethod_GetRightPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithRawMethod_GetRightCameraStream() {
+    WithRawMethod_GetRightPurlicueCameraStream() {
       ::grpc::Service::MarkMethodRaw(5);
     }
-    ~WithRawMethod_GetRightCameraStream() override {
+    ~WithRawMethod_GetRightPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status GetRightCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetRightPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    void RequestGetRightCameraStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+    void RequestGetRightPurlicueCameraStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncServerStreaming(5, context, request, writer, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_GetLeftPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_GetLeftPalmCameraStream() {
+      ::grpc::Service::MarkMethodRaw(6);
+    }
+    ~WithRawMethod_GetLeftPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetLeftPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetLeftPalmCameraStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncServerStreaming(6, context, request, writer, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_GetRightPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_GetRightPalmCameraStream() {
+      ::grpc::Service::MarkMethodRaw(7);
+    }
+    ~WithRawMethod_GetRightPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetRightPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetRightPalmCameraStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncServerStreaming(7, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -811,47 +1025,91 @@ class ExoHand final {
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/)  { return nullptr; }
   };
   template <class BaseClass>
-  class WithRawCallbackMethod_GetLeftCameraStream : public BaseClass {
+  class WithRawCallbackMethod_GetLeftPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithRawCallbackMethod_GetLeftCameraStream() {
+    WithRawCallbackMethod_GetLeftPurlicueCameraStream() {
       ::grpc::Service::MarkMethodRawCallback(4,
           new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
-                   ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetLeftCameraStream(context, request); }));
+                   ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetLeftPurlicueCameraStream(context, request); }));
     }
-    ~WithRawCallbackMethod_GetLeftCameraStream() override {
+    ~WithRawCallbackMethod_GetLeftPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status GetLeftCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetLeftPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    virtual ::grpc::ServerWriteReactor< ::grpc::ByteBuffer>* GetLeftCameraStream(
+    virtual ::grpc::ServerWriteReactor< ::grpc::ByteBuffer>* GetLeftPurlicueCameraStream(
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/)  { return nullptr; }
   };
   template <class BaseClass>
-  class WithRawCallbackMethod_GetRightCameraStream : public BaseClass {
+  class WithRawCallbackMethod_GetRightPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithRawCallbackMethod_GetRightCameraStream() {
+    WithRawCallbackMethod_GetRightPurlicueCameraStream() {
       ::grpc::Service::MarkMethodRawCallback(5,
           new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
-                   ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetRightCameraStream(context, request); }));
+                   ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetRightPurlicueCameraStream(context, request); }));
     }
-    ~WithRawCallbackMethod_GetRightCameraStream() override {
+    ~WithRawCallbackMethod_GetRightPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable synchronous version of this method
-    ::grpc::Status GetRightCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetRightPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
-    virtual ::grpc::ServerWriteReactor< ::grpc::ByteBuffer>* GetRightCameraStream(
+    virtual ::grpc::ServerWriteReactor< ::grpc::ByteBuffer>* GetRightPurlicueCameraStream(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_GetLeftPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_GetLeftPalmCameraStream() {
+      ::grpc::Service::MarkMethodRawCallback(6,
+          new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetLeftPalmCameraStream(context, request); }));
+    }
+    ~WithRawCallbackMethod_GetLeftPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetLeftPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerWriteReactor< ::grpc::ByteBuffer>* GetLeftPalmCameraStream(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_GetRightPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_GetRightPalmCameraStream() {
+      ::grpc::Service::MarkMethodRawCallback(7,
+          new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetRightPalmCameraStream(context, request); }));
+    }
+    ~WithRawCallbackMethod_GetRightPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetRightPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerWriteReactor< ::grpc::ByteBuffer>* GetRightPalmCameraStream(
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/)  { return nullptr; }
   };
   template <class BaseClass>
@@ -964,61 +1222,115 @@ class ExoHand final {
     virtual ::grpc::Status StreamedGetRightJointStateStream(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::google::protobuf::Empty,::xr::sdk::v2::JointStateResult>* server_split_streamer) = 0;
   };
   template <class BaseClass>
-  class WithSplitStreamingMethod_GetLeftCameraStream : public BaseClass {
+  class WithSplitStreamingMethod_GetLeftPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithSplitStreamingMethod_GetLeftCameraStream() {
+    WithSplitStreamingMethod_GetLeftPurlicueCameraStream() {
       ::grpc::Service::MarkMethodStreamed(4,
         new ::grpc::internal::SplitServerStreamingHandler<
           ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>(
             [this](::grpc::ServerContext* context,
                    ::grpc::ServerSplitStreamer<
                      ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>* streamer) {
-                       return this->StreamedGetLeftCameraStream(context,
+                       return this->StreamedGetLeftPurlicueCameraStream(context,
                          streamer);
                   }));
     }
-    ~WithSplitStreamingMethod_GetLeftCameraStream() override {
+    ~WithSplitStreamingMethod_GetLeftPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable regular version of this method
-    ::grpc::Status GetLeftCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetLeftPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     // replace default version of method with split streamed
-    virtual ::grpc::Status StreamedGetLeftCameraStream(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::google::protobuf::Empty,::xr::sdk::v2::CompressedImageResult>* server_split_streamer) = 0;
+    virtual ::grpc::Status StreamedGetLeftPurlicueCameraStream(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::google::protobuf::Empty,::xr::sdk::v2::CompressedImageResult>* server_split_streamer) = 0;
   };
   template <class BaseClass>
-  class WithSplitStreamingMethod_GetRightCameraStream : public BaseClass {
+  class WithSplitStreamingMethod_GetRightPurlicueCameraStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
-    WithSplitStreamingMethod_GetRightCameraStream() {
+    WithSplitStreamingMethod_GetRightPurlicueCameraStream() {
       ::grpc::Service::MarkMethodStreamed(5,
         new ::grpc::internal::SplitServerStreamingHandler<
           ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>(
             [this](::grpc::ServerContext* context,
                    ::grpc::ServerSplitStreamer<
                      ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>* streamer) {
-                       return this->StreamedGetRightCameraStream(context,
+                       return this->StreamedGetRightPurlicueCameraStream(context,
                          streamer);
                   }));
     }
-    ~WithSplitStreamingMethod_GetRightCameraStream() override {
+    ~WithSplitStreamingMethod_GetRightPurlicueCameraStream() override {
       BaseClassMustBeDerivedFromService(this);
     }
     // disable regular version of this method
-    ::grpc::Status GetRightCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+    ::grpc::Status GetRightPurlicueCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     // replace default version of method with split streamed
-    virtual ::grpc::Status StreamedGetRightCameraStream(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::google::protobuf::Empty,::xr::sdk::v2::CompressedImageResult>* server_split_streamer) = 0;
+    virtual ::grpc::Status StreamedGetRightPurlicueCameraStream(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::google::protobuf::Empty,::xr::sdk::v2::CompressedImageResult>* server_split_streamer) = 0;
   };
-  typedef WithSplitStreamingMethod_GetLeftJointStateStream<WithSplitStreamingMethod_GetRightJointStateStream<WithSplitStreamingMethod_GetLeftCameraStream<WithSplitStreamingMethod_GetRightCameraStream<Service > > > > SplitStreamedService;
-  typedef WithStreamedUnaryMethod_GetLeftJointState<WithSplitStreamingMethod_GetLeftJointStateStream<WithStreamedUnaryMethod_GetRightJointState<WithSplitStreamingMethod_GetRightJointStateStream<WithSplitStreamingMethod_GetLeftCameraStream<WithSplitStreamingMethod_GetRightCameraStream<Service > > > > > > StreamedService;
+  template <class BaseClass>
+  class WithSplitStreamingMethod_GetLeftPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithSplitStreamingMethod_GetLeftPalmCameraStream() {
+      ::grpc::Service::MarkMethodStreamed(6,
+        new ::grpc::internal::SplitServerStreamingHandler<
+          ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerSplitStreamer<
+                     ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>* streamer) {
+                       return this->StreamedGetLeftPalmCameraStream(context,
+                         streamer);
+                  }));
+    }
+    ~WithSplitStreamingMethod_GetLeftPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status GetLeftPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with split streamed
+    virtual ::grpc::Status StreamedGetLeftPalmCameraStream(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::google::protobuf::Empty,::xr::sdk::v2::CompressedImageResult>* server_split_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithSplitStreamingMethod_GetRightPalmCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithSplitStreamingMethod_GetRightPalmCameraStream() {
+      ::grpc::Service::MarkMethodStreamed(7,
+        new ::grpc::internal::SplitServerStreamingHandler<
+          ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerSplitStreamer<
+                     ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>* streamer) {
+                       return this->StreamedGetRightPalmCameraStream(context,
+                         streamer);
+                  }));
+    }
+    ~WithSplitStreamingMethod_GetRightPalmCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status GetRightPalmCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with split streamed
+    virtual ::grpc::Status StreamedGetRightPalmCameraStream(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::google::protobuf::Empty,::xr::sdk::v2::CompressedImageResult>* server_split_streamer) = 0;
+  };
+  typedef WithSplitStreamingMethod_GetLeftJointStateStream<WithSplitStreamingMethod_GetRightJointStateStream<WithSplitStreamingMethod_GetLeftPurlicueCameraStream<WithSplitStreamingMethod_GetRightPurlicueCameraStream<WithSplitStreamingMethod_GetLeftPalmCameraStream<WithSplitStreamingMethod_GetRightPalmCameraStream<Service > > > > > > SplitStreamedService;
+  typedef WithStreamedUnaryMethod_GetLeftJointState<WithSplitStreamingMethod_GetLeftJointStateStream<WithStreamedUnaryMethod_GetRightJointState<WithSplitStreamingMethod_GetRightJointStateStream<WithSplitStreamingMethod_GetLeftPurlicueCameraStream<WithSplitStreamingMethod_GetRightPurlicueCameraStream<WithSplitStreamingMethod_GetLeftPalmCameraStream<WithSplitStreamingMethod_GetRightPalmCameraStream<Service > > > > > > > > StreamedService;
 };
 
 }  // namespace v2

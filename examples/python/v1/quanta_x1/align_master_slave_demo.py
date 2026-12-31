@@ -8,7 +8,7 @@ from arm_control import move_by_end_pose
 
 
 def main(
-    server: Annotated[str, typer.Option(help="server address, e.g. 192.168.10.1:50051")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="server address, e.g. 192.168.10.1:55051")] = "localhost:55051",
     slave_arm: Annotated[str, typer.Option(help="slave arm to move: left or right")] = "left",
 ):
     print("This demo will move the slave arm to a preset position.")

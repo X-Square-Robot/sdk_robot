@@ -58,7 +58,7 @@ def restore_idle_mode(robot):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     # The default follows the v1 example: select SDK mode, then print both
     # static and dynamic information in one invocation.  Individual actions
     # remain available for scripts that only need one query.

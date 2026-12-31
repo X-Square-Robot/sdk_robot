@@ -119,7 +119,7 @@ def restore_idle_mode(robot):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument("--gripper", choices=("left", "right", "both"), default="left")
     parser.add_argument("--action", choices=("verify", "move", "stream"), default="move")
     parser.add_argument("--gripper-type", choices=("g", "c"), default="g")

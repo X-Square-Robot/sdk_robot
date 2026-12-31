@@ -105,7 +105,7 @@ def restore_idle_mode(robot):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument("--action", choices=("verify", "move", "stream"), default="move")
     parser.add_argument("--direction", choices=("up", "down"), default="down")
     parser.add_argument("--distance", type=float, default=0.05)

@@ -20,8 +20,8 @@ from x2robot.sdk import ManipulatorControlMode, ManipulatorControlModeParam
 from x2robot.sdk import RobotModeParam, RobotWorkMode
 
 
-DEFAULT_SERVER = os.environ.get("X2ROBOT_SERVER", "192.168.10.1:50051")
-DEFAULT_MODEL = os.environ.get("X2ROBOT_MODEL", "desktop")
+DEFAULT_SERVER = os.environ.get("X2ROBOT_SERVER", "192.168.10.1:55051")
+DEFAULT_MODEL = os.environ.get("X2ROBOT_MODEL", "auto")
 
 MASTER_JOINT_LOWER = np.array([-2.7925, 0.0, -2.7925, -1.5708, -1.5708, -1.9199])
 MASTER_JOINT_UPPER = np.array([2.7925, 3.6652, 0.0, 1.5708, 1.5708, 1.9199])
@@ -246,6 +246,15 @@ def print_read_result(title: str, call) -> bool:
         return True
     except grpc.RpcError as exc:
         print(f"\n== {title} ==")
+        if title == "control mode":
+            detail = exc.details() or ""
+            if (exc.code() == grpc.StatusCode.FAILED_PRECONDITION and
+                    detail.startswith("Current realtime mode [1] does not match configured master arm modes:")):
+                print("idle (no active master-arm control mode)")
+                return True
+            if exc.code() == grpc.StatusCode.INVALID_ARGUMENT and detail == "Control mode is not set":
+                print("unset (the server reports no master-arm control mode)")
+                return True
         print(f"RPC failed: {exc.code().name} - {exc.details()}")
         return False
 
@@ -586,8 +595,8 @@ def restore_idle_mode(robot: Robot):
         print(f"WARN: failed to leave SDK mode: {error}")
 
 def main(
-    server: Annotated[str, typer.Option(help="server address, e.g. 192.168.10.1:50051")] = DEFAULT_SERVER,
-    model: Annotated[str, typer.Option(help="client model registry: auto, desktop, or quanta_x1")] = DEFAULT_MODEL,
+    server: Annotated[str, typer.Option(help="server address, e.g. 192.168.10.1:55051")] = DEFAULT_SERVER,
+    model: Annotated[str, typer.Option(help="client model registry: auto, desktop, quanta_x1, or quanta_x1_master")] = DEFAULT_MODEL,
     arm: Annotated[str, typer.Option(help="left, right, or both")] = "left",
     action: Annotated[str, typer.Option(help="read, snapshot, set-mode, move, zero, or stream")] = "read",
     mode: Annotated[str, typer.Option(help="joint-pos, end-pose, or gravity for set-mode; move/zero use joint-pos or end-pose")] = "joint_pos",

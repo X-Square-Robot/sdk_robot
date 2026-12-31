@@ -19,9 +19,11 @@
 #include "x2robot/sdk/service/core.hpp"
 #include "x2robot/sdk/service/exo_hand.hpp"
 #include "x2robot/sdk/service/files.hpp"
-#include "x2robot/sdk/service/recording.hpp"
 #include "x2robot/sdk/service/navigation.hpp"
+#include "x2robot/sdk/service/recording.hpp"
+#include "x2robot/sdk/service/replay.hpp"
 #include "x2robot/sdk/service/sensors.hpp"
+#include "x2robot/sdk/service/twindex_3f.hpp"
 #include "x2robot/sdk/service/vr.hpp"
 #include "x2robot/sdk/types.hpp"
 
@@ -138,6 +140,7 @@ class Robot
     std::shared_ptr<client::ServiceContext> ConnectionContext() const { return services_; }
     SdkResult<void> Close();
     std::string ModelName() const;
+    bool HasDeviceModel() const;
     SdkResult<bool> SupportsService(std::string_view service) const;
     SdkResult<bool> SupportsRpc(std::string_view service, std::string_view rpc) const;
     std::string Address() const noexcept;
@@ -210,6 +213,10 @@ class Robot
     {
         return MasterRightArm{services_};
     }
+    Replay GetReplay() const
+    {
+        return Replay{services_};
+    }
     Recording GetRecording() const { return Recording{services_}; }
 
     Files GetFiles() const
@@ -244,6 +251,14 @@ class Robot
     VR GetVR() const
     {
         return VR{services_};
+    }
+    LeftTwinDEX3F GetLeftTwinDEX3F() const
+    {
+        return LeftTwinDEX3F{services_};
+    }
+    RightTwinDEX3F GetRightTwinDEX3F() const
+    {
+        return RightTwinDEX3F{services_};
     }
     ExoHand GetExoHand() const
     {

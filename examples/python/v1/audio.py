@@ -22,7 +22,7 @@ def _print_result(result):
 @app.command()
 def play(
     source: Annotated[str, typer.Argument(help="Local file path or http(s):// URL")],
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
     volume: Annotated[int, typer.Option(help="Volume 1-100")] = 80,
     priority: Annotated[int, typer.Option(help="0=urgent, 1=high, 2=normal")] = 2,
     block: Annotated[bool, typer.Option(help="Wait until playback finishes")] = False,
@@ -48,7 +48,7 @@ def play(
 @app.command()
 def replay(
     resource_id: Annotated[str, typer.Argument(help="Cached resource id returned from play_audio")],
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
     volume: Annotated[int, typer.Option(help="Volume 1-100")] = 80,
     priority: Annotated[int, typer.Option(help="0=urgent, 1=high, 2=normal")] = 2,
     block: Annotated[bool, typer.Option(help="Wait until playback finishes")] = False,
@@ -70,7 +70,7 @@ def replay(
 @app.command()
 def stop(
     play_id: Annotated[int, typer.Argument(help="Play id to stop (0 = stop all)")] = 0,
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
 ):
     """Stop a specific playback task or all tasks."""
     robot = connect(f"x2://{server}")
@@ -80,7 +80,7 @@ def stop(
 
 @app.command()
 def stream(
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
     output: Annotated[str, typer.Option(help="Output WAV file path")] = "./audio_output.wav",
 ):
     """Stream microphone audio and save to a WAV file."""

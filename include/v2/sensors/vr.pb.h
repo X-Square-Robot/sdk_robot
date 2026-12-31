@@ -26,10 +26,13 @@
 #include <google/protobuf/generated_message_util.h>
 #include <google/protobuf/metadata_lite.h>
 #include <google/protobuf/generated_message_reflection.h>
+#include <google/protobuf/message.h>
 #include <google/protobuf/repeated_field.h>  // IWYU pragma: export
 #include <google/protobuf/extension_set.h>  // IWYU pragma: export
+#include <google/protobuf/unknown_field_set.h>
 #include <google/protobuf/empty.pb.h>
 #include "v2/common/data_results.pb.h"
+#include "v2/common/result.pb.h"
 // @@protoc_insertion_point(includes)
 #include <google/protobuf/port_def.inc>
 #define PROTOBUF_INTERNAL_EXPORT_v2_2fsensors_2fvr_2eproto
@@ -44,7 +47,17 @@ struct TableStruct_v2_2fsensors_2fvr_2eproto {
   static const uint32_t offsets[];
 };
 extern const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_v2_2fsensors_2fvr_2eproto;
+namespace xr {
+namespace sdk {
+namespace v2 {
+class VRControlEnabledParam;
+struct VRControlEnabledParamDefaultTypeInternal;
+extern VRControlEnabledParamDefaultTypeInternal _VRControlEnabledParam_default_instance_;
+}  // namespace v2
+}  // namespace sdk
+}  // namespace xr
 PROTOBUF_NAMESPACE_OPEN
+template<> ::xr::sdk::v2::VRControlEnabledParam* Arena::CreateMaybeMessage<::xr::sdk::v2::VRControlEnabledParam>(Arena*);
 PROTOBUF_NAMESPACE_CLOSE
 namespace xr {
 namespace sdk {
@@ -52,7 +65,152 @@ namespace v2 {
 
 // ===================================================================
 
+class VRControlEnabledParam final :
+    public ::PROTOBUF_NAMESPACE_ID::Message /* @@protoc_insertion_point(class_definition:xr.sdk.v2.VRControlEnabledParam) */ {
+ public:
+  inline VRControlEnabledParam() : VRControlEnabledParam(nullptr) {}
+  ~VRControlEnabledParam() override;
+  explicit PROTOBUF_CONSTEXPR VRControlEnabledParam(::PROTOBUF_NAMESPACE_ID::internal::ConstantInitialized);
 
+  VRControlEnabledParam(const VRControlEnabledParam& from);
+  VRControlEnabledParam(VRControlEnabledParam&& from) noexcept
+    : VRControlEnabledParam() {
+    *this = ::std::move(from);
+  }
+
+  inline VRControlEnabledParam& operator=(const VRControlEnabledParam& from) {
+    CopyFrom(from);
+    return *this;
+  }
+  inline VRControlEnabledParam& operator=(VRControlEnabledParam&& from) noexcept {
+    if (this == &from) return *this;
+    if (GetOwningArena() == from.GetOwningArena()
+  #ifdef PROTOBUF_FORCE_COPY_IN_MOVE
+        && GetOwningArena() != nullptr
+  #endif  // !PROTOBUF_FORCE_COPY_IN_MOVE
+    ) {
+      InternalSwap(&from);
+    } else {
+      CopyFrom(from);
+    }
+    return *this;
+  }
+
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* descriptor() {
+    return GetDescriptor();
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Descriptor* GetDescriptor() {
+    return default_instance().GetMetadata().descriptor;
+  }
+  static const ::PROTOBUF_NAMESPACE_ID::Reflection* GetReflection() {
+    return default_instance().GetMetadata().reflection;
+  }
+  static const VRControlEnabledParam& default_instance() {
+    return *internal_default_instance();
+  }
+  static inline const VRControlEnabledParam* internal_default_instance() {
+    return reinterpret_cast<const VRControlEnabledParam*>(
+               &_VRControlEnabledParam_default_instance_);
+  }
+  static constexpr int kIndexInFileMessages =
+    0;
+
+  friend void swap(VRControlEnabledParam& a, VRControlEnabledParam& b) {
+    a.Swap(&b);
+  }
+  inline void Swap(VRControlEnabledParam* other) {
+    if (other == this) return;
+  #ifdef PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() != nullptr &&
+        GetOwningArena() == other->GetOwningArena()) {
+   #else  // PROTOBUF_FORCE_COPY_IN_SWAP
+    if (GetOwningArena() == other->GetOwningArena()) {
+  #endif  // !PROTOBUF_FORCE_COPY_IN_SWAP
+      InternalSwap(other);
+    } else {
+      ::PROTOBUF_NAMESPACE_ID::internal::GenericSwap(this, other);
+    }
+  }
+  void UnsafeArenaSwap(VRControlEnabledParam* other) {
+    if (other == this) return;
+    GOOGLE_DCHECK(GetOwningArena() == other->GetOwningArena());
+    InternalSwap(other);
+  }
+
+  // implements Message ----------------------------------------------
+
+  VRControlEnabledParam* New(::PROTOBUF_NAMESPACE_ID::Arena* arena = nullptr) const final {
+    return CreateMaybeMessage<VRControlEnabledParam>(arena);
+  }
+  using ::PROTOBUF_NAMESPACE_ID::Message::CopyFrom;
+  void CopyFrom(const VRControlEnabledParam& from);
+  using ::PROTOBUF_NAMESPACE_ID::Message::MergeFrom;
+  void MergeFrom( const VRControlEnabledParam& from) {
+    VRControlEnabledParam::MergeImpl(*this, from);
+  }
+  private:
+  static void MergeImpl(::PROTOBUF_NAMESPACE_ID::Message& to_msg, const ::PROTOBUF_NAMESPACE_ID::Message& from_msg);
+  public:
+  PROTOBUF_ATTRIBUTE_REINITIALIZES void Clear() final;
+  bool IsInitialized() const final;
+
+  size_t ByteSizeLong() const final;
+  const char* _InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) final;
+  uint8_t* _InternalSerialize(
+      uint8_t* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const final;
+  int GetCachedSize() const final { return _impl_._cached_size_.Get(); }
+
+  private:
+  void SharedCtor(::PROTOBUF_NAMESPACE_ID::Arena* arena, bool is_message_owned);
+  void SharedDtor();
+  void SetCachedSize(int size) const final;
+  void InternalSwap(VRControlEnabledParam* other);
+
+  private:
+  friend class ::PROTOBUF_NAMESPACE_ID::internal::AnyMetadata;
+  static ::PROTOBUF_NAMESPACE_ID::StringPiece FullMessageName() {
+    return "xr.sdk.v2.VRControlEnabledParam";
+  }
+  protected:
+  explicit VRControlEnabledParam(::PROTOBUF_NAMESPACE_ID::Arena* arena,
+                       bool is_message_owned = false);
+  public:
+
+  static const ClassData _class_data_;
+  const ::PROTOBUF_NAMESPACE_ID::Message::ClassData*GetClassData() const final;
+
+  ::PROTOBUF_NAMESPACE_ID::Metadata GetMetadata() const final;
+
+  // nested types ----------------------------------------------------
+
+  // accessors -------------------------------------------------------
+
+  enum : int {
+    kEnabledFieldNumber = 1,
+  };
+  // bool enabled = 1;
+  void clear_enabled();
+  bool enabled() const;
+  void set_enabled(bool value);
+  private:
+  bool _internal_enabled() const;
+  void _internal_set_enabled(bool value);
+  public:
+
+  // @@protoc_insertion_point(class_scope:xr.sdk.v2.VRControlEnabledParam)
+ private:
+  class _Internal;
+
+  template <typename T> friend class ::PROTOBUF_NAMESPACE_ID::Arena::InternalHelper;
+  typedef void InternalArenaConstructable_;
+  typedef void DestructorSkippable_;
+  struct Impl_ {
+    bool enabled_;
+    mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
+  };
+  union { Impl_ _impl_; };
+  friend struct ::TableStruct_v2_2fsensors_2fvr_2eproto;
+};
 // ===================================================================
 
 
@@ -62,6 +220,28 @@ namespace v2 {
   #pragma GCC diagnostic push
   #pragma GCC diagnostic ignored "-Wstrict-aliasing"
 #endif  // __GNUC__
+// VRControlEnabledParam
+
+// bool enabled = 1;
+inline void VRControlEnabledParam::clear_enabled() {
+  _impl_.enabled_ = false;
+}
+inline bool VRControlEnabledParam::_internal_enabled() const {
+  return _impl_.enabled_;
+}
+inline bool VRControlEnabledParam::enabled() const {
+  // @@protoc_insertion_point(field_get:xr.sdk.v2.VRControlEnabledParam.enabled)
+  return _internal_enabled();
+}
+inline void VRControlEnabledParam::_internal_set_enabled(bool value) {
+  
+  _impl_.enabled_ = value;
+}
+inline void VRControlEnabledParam::set_enabled(bool value) {
+  _internal_set_enabled(value);
+  // @@protoc_insertion_point(field_set:xr.sdk.v2.VRControlEnabledParam.enabled)
+}
+
 #ifdef __GNUC__
   #pragma GCC diagnostic pop
 #endif  // __GNUC__

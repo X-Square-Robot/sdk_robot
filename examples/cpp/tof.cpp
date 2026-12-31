@@ -5,7 +5,6 @@
 #include <chrono>
 #include <cmath>
 #include <atomic>
-#include <csignal>
 #include <iostream>
 #include <string>
 #include <thread>
@@ -14,11 +13,6 @@ using x2robot::sdk::Robot;
 using x2robot::sdk::SdkResult;
 using Range = ::sensor_msgs::Range;
 using namespace std::chrono_literals;
-
-namespace {
-std::atomic_bool stop{false};
-void signal_handler(int signal) { x2robot::examples::RequestExitOnCtrlC(signal); }
-}
 
 template <typename T>
 bool check(const SdkResult<T>& result, const char* operation) {
@@ -44,7 +38,6 @@ void Display(const Range& value, const std::string& label) {
 }
 
 int main(int argc, char** argv) {
-  std::signal(SIGINT, signal_handler);
   const std::string address = argc > 1 ? argv[1] : "127.0.0.1:55051";
   const std::string action = argc > 2 ? argv[2] : "sensor-1";
   auto connected = Robot::Create(address, true);
@@ -52,6 +45,7 @@ int main(int argc, char** argv) {
   auto robot = std::move(connected.Value());
   auto service = robot->GetTof();
   bool ok = true;
+  std::atomic_bool stop{false};  // 任一路失败时停止其他传感器线程。
   auto read = [&](int index, bool stream) {
     if (robot->ModelName() == "quanta_x3")
     {
@@ -72,8 +66,9 @@ int main(int argc, char** argv) {
       if (!check(opened, "Tof stream")) { stop = true; return false; }
       auto handle = std::move(opened.Value());
       bool stream_ok = true;
-      while (!stop) {
+      while (!stop && !x2robot::examples::ExitRequestedBySignal()) {
         auto item = handle->Read(2s);
+        if (x2robot::examples::InterruptedDuringRead(item)) break;
         if (!item.Ok()) { stream_ok = check(item, "Tof stream read"); stop = true; break; }
         Display(item.Value(), "Sensor " + std::to_string(index) + " Stream");
       }

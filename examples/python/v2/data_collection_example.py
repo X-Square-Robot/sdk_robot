@@ -207,7 +207,9 @@ def record_one(collector, *, task, non_interactive=False, duration=0.0):
     print(f"\nStarting episode: {task}")
     collector.start_recording(task=task)
     interrupted = False
-    if non_interactive:
+    if non_interactive and duration > 0 and collector.episode_model in ("quanta_x1", "quanta_x3"):
+        collector.wait_for_capture(duration)
+    elif non_interactive:
         end = time.monotonic() + max(0.0, duration)
         while time.monotonic() < end:
             time.sleep(min(1.0, max(0.01, end - time.monotonic())))
@@ -227,7 +229,7 @@ def record_one(collector, *, task, non_interactive=False, duration=0.0):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument(
         "--model",
         choices=("auto", "quanta_x1", "quanta_x2", "quanta_x3", "desktop", "ex001", "cx002"),
@@ -240,7 +242,7 @@ def main(argv=None):
     parser.add_argument("--no-master-arm-data", action="store_true",
                         help="skip master-arm streams when no teleoperation master is connected")
     parser.add_argument("--episodes", type=int, default=0, help="number of episodes; 0 keeps v1 interactive continuation")
-    parser.add_argument("--duration", type=float, default=0.0, help="non-interactive episode duration in seconds")
+    parser.add_argument("--duration", type=float, default=0.0, help="non-interactive episode duration in seconds (X1/X3 exclude camera warm-up)")
     parser.add_argument("--non-interactive", action="store_true")
     parser.add_argument("--no-video-storage", action="store_true")
     parser.add_argument(
@@ -282,6 +284,7 @@ def main(argv=None):
             output_dir=args.output_dir,
             target_hz=args.target_hz,
             collection_config=config,
+            episode_model=model_label,
             image_quality=95,
             downsample_joint_states=True,
             use_video_storage=not args.no_video_storage,

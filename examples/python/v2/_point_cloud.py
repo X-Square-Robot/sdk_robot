@@ -10,7 +10,9 @@ Point = namedtuple("Point", "x y z")
 DATATYPE_TO_STRUCT = {1: "b", 2: "B", 3: "h", 4: "H", 5: "i", 6: "I", 7: "f", 8: "d"}
 
 
-def parse_point_cloud2(message):
+def parse_point_cloud2(message, *, max_points=None):
+    """Validate the complete payload and decode a prefix (all points by default)."""
+    endian = ">" if message.is_bigendian else "<"
     fields = {}
     for field in message.fields:
         if field.name not in ("x", "y", "z"):
@@ -19,10 +21,9 @@ def parse_point_cloud2(message):
         if (field.name in fields or field.count != 1 or code is None
                 or field.offset < 0 or field.offset + struct.calcsize(code) > message.point_step):
             raise ValueError("PointCloud2 parse failed: invalid coordinate field")
-        fields[field.name] = field
+        fields[field.name] = (field.offset, struct.Struct(endian + code).unpack_from)
     if not all(name in fields for name in ("x", "y", "z")):
         raise ValueError("PointCloud2 parse failed: missing coordinates")
-    endian = ">" if message.is_bigendian else "<"
     raw = bytes(message.data)
     row_bytes = message.width * message.point_step
     row_step = message.row_step
@@ -34,28 +35,32 @@ def parse_point_cloud2(message):
             or row_step < row_bytes or row_step * message.height != len(raw)):
         raise ValueError("PointCloud2 parse failed: invalid dimensions or byte count")
     points = []
-    for index in range(message.width * message.height):
+    x_offset, read_x = fields["x"]
+    y_offset, read_y = fields["y"]
+    z_offset, read_z = fields["z"]
+    for index in range(message.width * message.height)[:max_points]:
         row, column = divmod(index, message.width)
         start = row * row_step + column * message.point_step
-        values = []
-        for name in ("x", "y", "z"):
-            field = fields[name]
-            code = DATATYPE_TO_STRUCT.get(field.datatype)
-            if code is None:
-                raise ValueError(f"unsupported PointField datatype: {field.datatype}")
-            values.append(struct.unpack_from(f"{endian}{code}", raw, start + field.offset)[0])
-        points.append(Point(*values))
+        points.append(Point(read_x(raw, start + x_offset)[0],
+                            read_y(raw, start + y_offset)[0],
+                            read_z(raw, start + z_offset)[0]))
     return points
 
 
-def display_depth_points(message, points, max_points_to_show=10):
+def display_depth_points(message, points=None, max_points_to_show=10):
+    if points is None:
+        preview = parse_point_cloud2(message, max_points=max_points_to_show)
+        count = message.width * message.height
+    else:
+        preview = points[:max_points_to_show]
+        count = len(points)
     print("\nDepth Point Cloud Data:")
     print("=" * 80)
     print(f"  - Dimensions: {message.width}x{message.height}")
-    print(f"  - Total Points: {len(points)}")
+    print(f"  - Total Points: {count}")
     print(f"  - Is Dense: {'Yes' if message.is_dense else 'No'}")
     print(f"  - Point Step: {message.point_step} bytes")
     print(f"  - Row Step: {message.row_step} bytes")
     print(f"  - Is Big Endian: {'Yes' if message.is_bigendian else 'No'}")
-    for index, point in enumerate(points[:max_points_to_show]):
+    for index, point in enumerate(preview):
         print(f"  - Point {index + 1}: ({point.x:.4f}, {point.y:.4f}, {point.z:.4f})")

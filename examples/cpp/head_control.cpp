@@ -3,9 +3,7 @@
 #include "interrupt.hpp"
 #include "sdk_mode_cleanup.hpp"
 
-#include <atomic>
 #include <chrono>
-#include <csignal>
 #include <iostream>
 #include <string>
 #include <thread>
@@ -13,8 +11,6 @@
 using x2robot::sdk::Robot;
 using x2robot::sdk::SdkResult;
 using namespace std::chrono_literals;
-
-namespace { std::atomic_bool stop{false}; void OnSignal(int signal) { x2robot::examples::RequestExitOnCtrlC(signal); } }
 
 template <typename T>
 bool check(const SdkResult<T>& result, const char* operation) {
@@ -27,7 +23,6 @@ bool check(const SdkResult<T>& result, const char* operation) {
 int main(int argc, char** argv) {
   const std::string address = argc > 1 ? argv[1] : "127.0.0.1:55051";
   const std::string action = argc > 2 ? argv[2] : "move";
-  std::signal(SIGINT, OnSignal);
   auto connected = Robot::Create(address, true);
   if (!check(connected, "Robot.Create")) return 1;
   auto robot = std::move(connected.Value());
@@ -56,9 +51,10 @@ int main(int argc, char** argv) {
     ok = check(opened, "Head.GetJointStatesStream") && ok;
     if (opened.Ok()) {
       auto stream = std::move(opened.Value());
-      while (!stop.load()) {
+      while (!x2robot::examples::ExitRequestedBySignal()) {
         auto state = stream->Read(2s);
-        if (!state.Ok()) { if (!stop.load()) ok = check(state, "Head joint stream read"); break; }
+        if (x2robot::examples::InterruptedDuringRead(state)) break;
+        if (!state.Ok()) { ok = check(state, "Head joint stream read"); break; }
         std::cout << "joint_state: " << state.Value().ShortDebugString() << '\n';
       }
       ok = check(stream->Cancel(), "Head joint stream cancel") && ok;

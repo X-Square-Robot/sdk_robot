@@ -122,7 +122,7 @@ def verify(robot, _model="auto"):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument("--action", choices=("static", "stream", "tree", "verify"), default="static")
     parser.add_argument("--seconds", type=float, default=None,
                         help="stream duration; omit for Ctrl+C (static/tree use 3s by default)")

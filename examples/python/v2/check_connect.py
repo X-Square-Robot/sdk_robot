@@ -25,7 +25,7 @@ def verify(robot, _model="auto"):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     args = parser.parse_args(argv)
     robot = require(x2robot_sdk.connect(args.server, force_grpc=True), "connect")
     try:

@@ -238,7 +238,7 @@ class VideoTopic:
             raise ValueError(f'no decodable frames for {self.path.name}; inspect camera format/keyframes')
 
 
-def convert(source, output, replay_format='none', replay_model=None):
+def convert(source, output, replay_format='none', replay_model=None, *, replay_only=False):
     from rosbags.highlevel import AnyReader
     from rosbags.typesys import Stores, get_typestore
     output = Path(output)
@@ -262,6 +262,17 @@ def convert(source, output, replay_format='none', replay_model=None):
                     raise ValueError('replay format must be none, json or both')
                 replay = ReplayExporter(stage, reader.connections, recording_metadata(bag),
                                         replay_model, protobuf=replay_format == 'both')
+            if replay_only:
+                if replay is None:
+                    raise ValueError("replay_only requires a replay format")
+                connections = [c for c in reader.connections if c.topic in replay.routes]
+                if not connections:
+                    raise ValueError("bag contains no supported motion feedback")
+                for connection, stamp, raw in reader.messages(connections=connections):
+                    replay.write(connection.topic, stamp, json_value(reader.deserialize(raw, connection.msgtype)))
+                summary['replay'] = replay.close()
+                stage.rename(output)
+                return summary
             for connection in reader.connections:
                 topic = connection.topic
                 if topic in writers:

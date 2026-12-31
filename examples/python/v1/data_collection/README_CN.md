@@ -14,6 +14,8 @@
 
 参见 `data_collection_example.py`
 
+Quanta X1 默认先读取头部 RGB 图像。服务端明确报告未配置头部 RGB 时，示例会读取左眼图像并选择双目配置，录制双眼、双腕和双肘六路视频。可用 `--binocular` 强制双目，或用 `--no-binocular` 强制单目。网络错误和相机读超时会在开始录制前显示。
+
 ## 对齐数据的准确性(`episode.json`)
 
 `episode.json` 是真正用于训练的产物。每条原始流都会被重采样到主相机时间轴上,

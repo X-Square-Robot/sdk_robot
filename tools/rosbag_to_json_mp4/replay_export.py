@@ -76,6 +76,7 @@ class ReplayExporter:
         self.json = (self.directory/'episode.json').open('x', encoding='utf-8')
         self.json.write(json.dumps({'schema_version': 1, 'episode_id': metadata.get('sessionId', 'rosbag'),
                                    'model': profile['replay_model'], 'source_model': model,
+                                   'odometry_origin_id': metadata.get('odometry_origin_id', ''),
                                    'task': 'SDK rosbag replay'}, ensure_ascii=False)[:-1] + ',"frames":[')
         self.files, self.streams, self.routes = {}, {}, {}
         self.first_ns = self.last_ns = None
@@ -84,14 +85,16 @@ class ReplayExporter:
         self.ignored = {}
         self.closed = False
         accepted = set(metadata.get('acceptedItems', metadata.get('accepted_items', [])))
-        topics = {c.topic: c.msgtype for c in connections}
+        # An empty connection in an old bag cannot supply feedback.
+        topics = {c.topic: c.msgtype for c in connections if getattr(c, 'msgcount', None) != 0}
         for name, entry in profile['streams'].items():
             allowed = not accepted or entry.get('item_id', name) in accepted
             aggregate_allowed = allowed or ('joint_states' in accepted and entry.get('aggregate_default', False))
-            topic = next((t for t in entry['topics'] if allowed and t in topics), None)
-            aggregate = topic is None and aggregate_allowed and entry.get('aggregate_topic') in topics
+            aggregate = aggregate_allowed and entry.get('aggregate_topic') in topics
             if aggregate:
                 topic = entry['aggregate_topic']
+            else:
+                topic = next((t for t in entry['topics'] if allowed and t in topics), None)
             if topic is None:
                 continue
             if topics[topic] != entry['message_type']:
@@ -136,6 +139,8 @@ class ReplayExporter:
                 observation[name] = {'pose': value['pose']['pose'], 'twist': value['twist']['twist']}
             else:
                 observation[name] = value
+            if kind in {'pose', 'odom'} and value.get('header', {}).get('frame_id'):
+                observation[name] = {**observation[name], 'frame_id': value['header']['frame_id']}
             if self.types:
                 payload = bytes(self.types[kind].from_dict(value))
                 if name not in self.files:

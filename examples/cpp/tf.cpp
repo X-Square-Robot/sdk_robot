@@ -2,10 +2,8 @@
 #include "x2robot/sdk/robot.hpp"
 #include "interrupt.hpp"
 
-#include <atomic>
 #include <algorithm>
 #include <chrono>
-#include <csignal>
 #include <functional>
 #include <iostream>
 #include <map>
@@ -18,7 +16,6 @@ using x2robot::sdk::Robot;
 using x2robot::sdk::SdkResult;
 using TFMessage = ::tf2_msgs::TFMessage;
 using namespace std::chrono_literals;
-namespace { std::atomic_bool stop{false}; void OnSignal(int signal) { x2robot::examples::RequestExitOnCtrlC(signal); } }
 
 template <typename T>
 bool check(const SdkResult<T>& result, const char* operation) {
@@ -47,7 +44,6 @@ void PrintFrame(const TFMessage& msg, const char* label, std::map<std::string, s
 int main(int argc, char** argv) {
   const std::string address = argc > 1 ? argv[1] : "127.0.0.1:55051";
   const std::string action = argc > 2 ? argv[2] : "static";
-  std::signal(SIGINT, OnSignal);
   auto connected = Robot::Create(address, true);
   if (!check(connected, "Robot.Create")) return 1;
   auto robot = std::move(connected.Value());
@@ -62,7 +58,7 @@ int main(int argc, char** argv) {
     const auto until = std::chrono::steady_clock::now() + duration;
     bool received = false;
     bool success = true;
-    while (!stop.load() &&
+    while (!x2robot::examples::ExitRequestedBySignal() &&
            (duration.count() <= 0 || std::chrono::steady_clock::now() < until)) {
       auto wait = 2000ms;
       if (duration.count() > 0) {
@@ -71,6 +67,7 @@ int main(int argc, char** argv) {
         if (wait.count() <= 0) break;
       }
       auto frame = stream->Read(wait);
+      if (x2robot::examples::InterruptedDuringRead(frame)) break;
       if (!frame.Ok()) {
         // A bounded dynamic collection ends at its deadline. Other read
         // failures, including a timeout before any data, must reach main.

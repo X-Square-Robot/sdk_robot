@@ -4,6 +4,8 @@
 #include <csignal>
 #include <cstdlib>
 
+#include "x2robot/sdk/result.hpp"
+
 namespace x2robot::examples {
 
 // 退出钩子：返回 true 表示清理成功。钩子在独立线程里执行（不在信号处理函数
@@ -50,6 +52,14 @@ inline void InstallGracefulExitOnCtrlC() noexcept {
 // 主循环用它判断是否收到了退出信号。
 inline bool ExitRequestedBySignal() noexcept {
   return ExitRequested().load(std::memory_order_acquire);
+}
+
+// 信号可能在阻塞读取期间到达。退出时丢弃最后一帧或等待超时，
+// 仍把传输错误和未收到退出信号的超时交给调用方处理。
+template <typename T>
+bool InterruptedDuringRead(const x2robot::sdk::SdkResult<T>& result) {
+  return ExitRequestedBySignal() &&
+         (result.Ok() || result.ErrorValue().error_code == x2robot::sdk::errc::kTimeout);
 }
 
 }  // namespace x2robot::examples

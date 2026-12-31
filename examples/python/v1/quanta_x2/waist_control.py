@@ -130,7 +130,7 @@ def restore_idle_mode(robot):
 
 
 def main(
-    server: Annotated[str, typer.Option(help="server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="server address")] = "localhost:55051",
     action: Annotated[str, typer.Option(help="action: move, stream")] = "move",
     mode: Annotated[str, typer.Option(help="mode: joint_pos, end_pose")] = "joint_pos",
 ):

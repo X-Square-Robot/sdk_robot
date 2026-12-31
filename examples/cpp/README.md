@@ -57,7 +57,7 @@ sudo apt-get install -y build-essential cmake git pkg-config python3-dev \
 git submodule update --init --recursive client protocol sdk_common
 
 export SDK2_CPP_ROOT="$PWD/.sdk-client-install"
-cmake -S client/native -B build/client-native \
+cmake -S client/sdkv2/native -B build/client-native \
   -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$SDK2_CPP_ROOT" \
   -DSDK_BUILD_AS_COLCON=OFF -DSDK_BUILD_SHARED_CLIENT=ON \
   -DSDK_PROTO_ROOT="$PWD/protocol/proto" \

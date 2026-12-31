@@ -54,7 +54,7 @@ def restore_idle_mode(robot):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument("--action", choices=("verify", "stop", "recover", "homing"), default="homing")
     args = parser.parse_args(argv)
     robot = require(x2robot_sdk.connect(args.server, force_grpc=True), "connect")

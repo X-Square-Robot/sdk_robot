@@ -243,7 +243,7 @@ def restore_idle_mode(robot):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument("--control_mode", "--control-mode", choices=("map", "map_cancel", "keyboard", "verify"), default="keyboard")
     args = parser.parse_args(argv)
     robot = require(x2robot_sdk.connect(args.server, force_grpc=True), "connect")

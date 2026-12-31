@@ -3,9 +3,7 @@
 #include "interrupt.hpp"
 #include "sdk_mode_cleanup.hpp"
 
-#include <atomic>
 #include <chrono>
-#include <csignal>
 #include <iostream>
 #include <string>
 #include <thread>
@@ -13,11 +11,6 @@
 using x2robot::sdk::Robot;
 using x2robot::sdk::SdkResult;
 using namespace std::chrono_literals;
-
-namespace {
-std::atomic_bool stop{false};
-void signal_handler(int signal) { x2robot::examples::RequestExitOnCtrlC(signal); }
-}
 
 template <typename T>
 bool check(const SdkResult<T>& result, const char* name) {
@@ -34,8 +27,9 @@ bool Run(Gripper gripper, RobotPtr& robot, const std::string& action) {
     if (!check(opened, "Gripper.GetJointStatesStream")) return false;
     auto stream = std::move(opened.Value());
     std::cout << "Starting gripper data streaming (Ctrl+C to stop)...\n";
-    while (!stop) {
+    while (!x2robot::examples::ExitRequestedBySignal()) {
       auto value = stream->Read(2s);
+      if (x2robot::examples::InterruptedDuringRead(value)) break;
       if (!check(value, "Gripper stream read")) { ok = false; break; }
       std::cout << "joint_state: " << value.Value().ShortDebugString() << '\n';
     }
@@ -75,7 +69,6 @@ int main(int argc, char** argv) {
   const std::string address = argc > 1 ? argv[1] : "127.0.0.1:55051";
   const std::string action = argc > 2 ? argv[2] : "move";
   const std::string side = argc > 3 ? argv[3] : "left";
-  std::signal(SIGINT, signal_handler);
   auto created = Robot::Create(address, true);
   if (!check(created, "Robot.Create")) return 1;
   auto robot = std::move(created.Value());

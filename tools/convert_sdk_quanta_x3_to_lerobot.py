@@ -64,6 +64,7 @@ class Images:
     def __init__(self, directory, episode, cameras):
         self.directory, self.episode, self.cameras = directory, episode, cameras
         self.captures = {}
+        self.next_index = {}
 
     def read(self, frame, camera):
         import cv2
@@ -78,8 +79,11 @@ class Images:
                 if not capture.isOpened():
                     raise ValueError(f"Cannot open video: {path}")
             capture = self.captures[camera]
-            capture.set(cv2.CAP_PROP_POS_FRAMES, reference)
+            if reference != self.next_index.get(camera, 0):
+                if not capture.set(cv2.CAP_PROP_POS_FRAMES, reference):
+                    raise ValueError(f"Cannot seek {camera} frame {reference}")
             ok, image = capture.read()
+            self.next_index[camera] = reference + 1
             if not ok:
                 raise ValueError(f"Cannot decode {camera} frame {reference}")
         else:
@@ -94,7 +98,28 @@ class Images:
             capture.release()
 
 
-def inspect_dataset(input_dir):
+def segment_ends(frames, fps, split_on_gaps):
+    """Return exclusive end indices. Never reorder frames or fill missing samples."""
+    ends = []
+    previous = None
+    for index, frame in enumerate(frames):
+        stamp = frame["timestamp"]
+        if (isinstance(stamp, bool) or not isinstance(stamp, (float, int))
+                or not math.isfinite(stamp) or (previous is not None and stamp <= previous)):
+            raise ValueError("Source timestamps must be finite and strictly increasing")
+        if previous is not None:
+            dt = stamp - previous
+            if not math.isclose(dt, 1 / fps, rel_tol=0.1, abs_tol=0.001):
+                if split_on_gaps and dt > 1 / fps:
+                    ends.append(index)
+                else:
+                    raise ValueError(f"Frame {index} off source FPS grid: {dt:.6f}s at {fps} FPS. "
+                                     "Use --split-on-gaps for gaps or resample explicitly.")
+        previous = stamp
+    return [*ends, len(frames)]
+
+
+def inspect_dataset(input_dir, split_on_gaps=False):
     """Validate every selected field and image before creating output."""
     metadata = read_json(input_dir / "dataset_metadata.json")
     fps = metadata["fps"]
@@ -103,12 +128,11 @@ def inspect_dataset(input_dir):
     entries = metadata["episodes"]
     if not entries:
         raise ValueError("Dataset has no episodes")
-    cameras, shapes, paths, frame_count = None, {}, [], 0
+    cameras, shapes, segments, frame_count = None, {}, {}, 0
     for entry in entries:
         directory = local_path(input_dir, entry.get("path", f"episode_{entry['episode_id']:04d}"))
-        if directory in paths:
+        if directory in segments:
             raise ValueError("Duplicate episode path")
-        paths.append(directory)
         episode = read_json(directory / "episode.json")
         if episode.get("model") != "quanta_x3" or entry.get("model") != "quanta_x3":
             raise ValueError("Only Python SDK quanta_x3 episodes are supported")
@@ -126,16 +150,10 @@ def inspect_dataset(input_dir):
             raise ValueError("Camera set changed between episodes")
         if not cameras or {CAMERA_ALIASES.get(c, c) for c in cameras} != {CAMERA_ALIASES.get(c, c) for c in metadata["camera_names"]}:
             raise ValueError("Camera set does not match dataset_metadata.json")
+        segments[directory] = segment_ends(frames, fps, split_on_gaps)
         reader = Images(directory, episode, cameras)
-        previous = None
         try:
             for frame in frames:
-                stamp = frame["timestamp"]
-                if isinstance(stamp, bool) or not isinstance(stamp, (float, int)) or not math.isfinite(stamp) or (previous is not None and stamp <= previous):
-                    raise ValueError("Source timestamps must be finite and strictly increasing")
-                if previous is not None and not math.isclose(stamp - previous, 1 / fps, rel_tol=0.1, abs_tol=0.001):
-                    raise ValueError("Frames are not on the source FPS grid; resample explicitly before export")
-                previous = stamp
                 joint_vector(frame, episode)
                 joint_vector(frame, episode, action=True)
                 if sorted(frame["images"]) != cameras:
@@ -148,12 +166,14 @@ def inspect_dataset(input_dir):
                 frame_count += 1
         finally:
             reader.close()
-    return int(fps), cameras, shapes, paths, frame_count
+    return int(fps), cameras, shapes, segments, frame_count
 
 
-def convert(input_dir, output_dir=None, repo_id=None, validate_only=False):
-    fps, cameras, shapes, paths, count = inspect_dataset(input_dir)
-    print(f"Validated {len(paths)} episodes, {count} frames, {fps} FPS, {len(cameras)} cameras, joint21")
+def convert(input_dir, output_dir=None, repo_id=None, validate_only=False, split_on_gaps=False):
+    fps, cameras, shapes, segments, count = inspect_dataset(input_dir, split_on_gaps)
+    episodes = sum(map(len, segments.values()))
+    print(f"Validated {len(segments)} input episodes -> {episodes} episodes, "
+          f"{count} frames, {fps} FPS, {len(cameras)} cameras, joint21")
     if validate_only:
         return
     if output_dir is None or not repo_id:
@@ -176,21 +196,26 @@ def convert(input_dir, output_dir=None, repo_id=None, validate_only=False):
         }
     dataset = LeRobotDataset.create(repo_id=repo_id, root=output_dir, fps=fps,
                                    robot_type="quanta_x3", features=features, use_videos=False)
-    for directory in paths:
+    for directory, ends in segments.items():
         episode = read_json(directory / "episode.json")
         reader = Images(directory, episode, cameras)
         try:
-            for frame in episode["frames"]:
+            stops = set(ends)
+            for index, frame in enumerate(episode["frames"], 1):
+                # The original next-state label crosses the gap. End this
+                # segment with its own last observation, as the collector does.
+                cut = index in stops and index < len(episode["frames"])
                 data = {
                     "observation.state": np.asarray(joint_vector(frame, episode), dtype=np.float32),
-                    "action": np.asarray(joint_vector(frame, episode, True), dtype=np.float32),
+                    "action": np.asarray(joint_vector(frame, episode, action=not cut), dtype=np.float32),
                     "observation.source_timestamp": np.asarray([frame["timestamp"]], dtype=np.float64),
                     "task": episode["task"],
                 }
                 for camera in cameras:
                     data[f"observation.images.{camera}"] = reader.read(frame, camera)
                 dataset.add_frame(data)
-            dataset.save_episode()
+                if index in stops:
+                    dataset.save_episode()
         finally:
             reader.close()
     dataset.finalize()
@@ -199,7 +224,9 @@ def convert(input_dir, output_dir=None, repo_id=None, validate_only=False):
         "units": ["m" if name == "lift_joint" else "rad" for name in JOINT_NAMES],
         "action_semantics": "collector next-observed-state labels; not recorded commands",
         "terminal_action": "collector retains current state at final frame",
-        "fps": fps, "episodes": len(paths), "frames": count,
+        "fps": fps, "episodes": episodes, "frames": count,
+        "segment_ends_exclusive": {str(path.relative_to(input_dir.resolve())): ends
+                                   for path, ends in segments.items()},
         "input": str(input_dir.resolve()), "camera_names": cameras,
         "excluded_from_training_vector": ["end_pose", "odometry", "imu", "ultrasonic"],
     }
@@ -212,9 +239,11 @@ def main():
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--repo-id")
     parser.add_argument("--validate-only", action="store_true")
+    parser.add_argument("--split-on-gaps", action="store_true",
+                        help="split older recordings at long frame intervals, preserving source timestamps")
     args = parser.parse_args()
     try:
-        convert(args.input_dir, args.output_dir, args.repo_id, args.validate_only)
+        convert(args.input_dir, args.output_dir, args.repo_id, args.validate_only, args.split_on_gaps)
     except (ValueError, KeyError, TypeError, OSError) as error:
         parser.exit(1, f"Conversion failed: {error}\n")
 

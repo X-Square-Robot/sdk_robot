@@ -89,7 +89,7 @@ def verify(robot, _model="auto"):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument("--action", choices=("single", "stream", "verify"), default="single")
     parser.add_argument("--seconds", type=float, default=None,
                         help="optional stream duration; omit to stream until Ctrl+C")

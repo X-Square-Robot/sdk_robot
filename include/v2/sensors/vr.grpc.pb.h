@@ -29,7 +29,7 @@ namespace xr {
 namespace sdk {
 namespace v2 {
 
-// Read-only VR poses. Preserve each source header, frame and pose without conversion.
+// VR poses and head-camera images preserve source headers and payloads.
 class VR final {
  public:
   static constexpr char const* service_full_name() {
@@ -38,6 +38,16 @@ class VR final {
   class StubInterface {
    public:
     virtual ~StubInterface() {}
+    // Enable related-pose publication and establish the driver reference at enable
+    // time, or disable it. Success acknowledges the switch, not tracking validity.
+    // No automatic retry: another enable request may establish a new reference.
+    virtual ::grpc::Status SetControlEnabled(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam& request, ::xr::sdk::v2::EmptyResult* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::EmptyResult>> AsyncSetControlEnabled(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::EmptyResult>>(AsyncSetControlEnabledRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::EmptyResult>> PrepareAsyncSetControlEnabled(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::EmptyResult>>(PrepareAsyncSetControlEnabledRaw(context, request, cq));
+    }
     std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::PoseStampedResult>> GetLeftArmPoseStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
       return std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::PoseStampedResult>>(GetLeftArmPoseStreamRaw(context, request));
     }
@@ -92,20 +102,37 @@ class VR final {
     std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::PoseStampedResult>> PrepareAsyncGetHeadPoseRelatedStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::PoseStampedResult>>(PrepareAsyncGetHeadPoseRelatedStreamRaw(context, request, cq));
     }
+    std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>> GetHeadCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
+      return std::unique_ptr< ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(GetHeadCameraStreamRaw(context, request));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> AsyncGetHeadCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetHeadCameraStreamRaw(context, request, cq, tag));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetHeadCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetHeadCameraStreamRaw(context, request, cq));
+    }
     class async_interface {
      public:
       virtual ~async_interface() {}
+      // Enable related-pose publication and establish the driver reference at enable
+      // time, or disable it. Success acknowledges the switch, not tracking validity.
+      // No automatic retry: another enable request may establish a new reference.
+      virtual void SetControlEnabled(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam* request, ::xr::sdk::v2::EmptyResult* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void SetControlEnabled(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam* request, ::xr::sdk::v2::EmptyResult* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void GetLeftArmPoseStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) = 0;
       virtual void GetRightArmPoseStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) = 0;
       virtual void GetHeadPoseStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) = 0;
       virtual void GetLeftArmPoseRelatedStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) = 0;
       virtual void GetRightArmPoseRelatedStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) = 0;
       virtual void GetHeadPoseRelatedStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) = 0;
+      virtual void GetHeadCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) = 0;
     };
     typedef class async_interface experimental_async_interface;
     virtual class async_interface* async() { return nullptr; }
     class async_interface* experimental_async() { return async(); }
    private:
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::EmptyResult>* AsyncSetControlEnabledRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::EmptyResult>* PrepareAsyncSetControlEnabledRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientReaderInterface< ::xr::sdk::v2::PoseStampedResult>* GetLeftArmPoseStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) = 0;
     virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::PoseStampedResult>* AsyncGetLeftArmPoseStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
     virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::PoseStampedResult>* PrepareAsyncGetLeftArmPoseStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
@@ -124,10 +151,20 @@ class VR final {
     virtual ::grpc::ClientReaderInterface< ::xr::sdk::v2::PoseStampedResult>* GetHeadPoseRelatedStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) = 0;
     virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::PoseStampedResult>* AsyncGetHeadPoseRelatedStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
     virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::PoseStampedResult>* PrepareAsyncGetHeadPoseRelatedStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientReaderInterface< ::xr::sdk::v2::CompressedImageResult>* GetHeadCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* AsyncGetHeadCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) = 0;
+    virtual ::grpc::ClientAsyncReaderInterface< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetHeadCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
   };
   class Stub final : public StubInterface {
    public:
     Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
+    ::grpc::Status SetControlEnabled(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam& request, ::xr::sdk::v2::EmptyResult* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::EmptyResult>> AsyncSetControlEnabled(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::EmptyResult>>(AsyncSetControlEnabledRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::EmptyResult>> PrepareAsyncSetControlEnabled(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::EmptyResult>>(PrepareAsyncSetControlEnabledRaw(context, request, cq));
+    }
     std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::PoseStampedResult>> GetLeftArmPoseStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
       return std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::PoseStampedResult>>(GetLeftArmPoseStreamRaw(context, request));
     }
@@ -182,15 +219,27 @@ class VR final {
     std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::PoseStampedResult>> PrepareAsyncGetHeadPoseRelatedStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::PoseStampedResult>>(PrepareAsyncGetHeadPoseRelatedStreamRaw(context, request, cq));
     }
+    std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>> GetHeadCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) {
+      return std::unique_ptr< ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>>(GetHeadCameraStreamRaw(context, request));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> AsyncGetHeadCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(AsyncGetHeadCameraStreamRaw(context, request, cq, tag));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>> PrepareAsyncGetHeadCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>>(PrepareAsyncGetHeadCameraStreamRaw(context, request, cq));
+    }
     class async final :
       public StubInterface::async_interface {
      public:
+      void SetControlEnabled(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam* request, ::xr::sdk::v2::EmptyResult* response, std::function<void(::grpc::Status)>) override;
+      void SetControlEnabled(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam* request, ::xr::sdk::v2::EmptyResult* response, ::grpc::ClientUnaryReactor* reactor) override;
       void GetLeftArmPoseStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) override;
       void GetRightArmPoseStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) override;
       void GetHeadPoseStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) override;
       void GetLeftArmPoseRelatedStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) override;
       void GetRightArmPoseRelatedStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) override;
       void GetHeadPoseRelatedStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::PoseStampedResult>* reactor) override;
+      void GetHeadCameraStream(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::grpc::ClientReadReactor< ::xr::sdk::v2::CompressedImageResult>* reactor) override;
      private:
       friend class Stub;
       explicit async(Stub* stub): stub_(stub) { }
@@ -202,6 +251,8 @@ class VR final {
    private:
     std::shared_ptr< ::grpc::ChannelInterface> channel_;
     class async async_stub_{this};
+    ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::EmptyResult>* AsyncSetControlEnabledRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::EmptyResult>* PrepareAsyncSetControlEnabledRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::VRControlEnabledParam& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientReader< ::xr::sdk::v2::PoseStampedResult>* GetLeftArmPoseStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) override;
     ::grpc::ClientAsyncReader< ::xr::sdk::v2::PoseStampedResult>* AsyncGetLeftArmPoseStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) override;
     ::grpc::ClientAsyncReader< ::xr::sdk::v2::PoseStampedResult>* PrepareAsyncGetLeftArmPoseStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
@@ -220,12 +271,17 @@ class VR final {
     ::grpc::ClientReader< ::xr::sdk::v2::PoseStampedResult>* GetHeadPoseRelatedStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) override;
     ::grpc::ClientAsyncReader< ::xr::sdk::v2::PoseStampedResult>* AsyncGetHeadPoseRelatedStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) override;
     ::grpc::ClientAsyncReader< ::xr::sdk::v2::PoseStampedResult>* PrepareAsyncGetHeadPoseRelatedStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientReader< ::xr::sdk::v2::CompressedImageResult>* GetHeadCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request) override;
+    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* AsyncGetHeadCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq, void* tag) override;
+    ::grpc::ClientAsyncReader< ::xr::sdk::v2::CompressedImageResult>* PrepareAsyncGetHeadCameraStreamRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    const ::grpc::internal::RpcMethod rpcmethod_SetControlEnabled_;
     const ::grpc::internal::RpcMethod rpcmethod_GetLeftArmPoseStream_;
     const ::grpc::internal::RpcMethod rpcmethod_GetRightArmPoseStream_;
     const ::grpc::internal::RpcMethod rpcmethod_GetHeadPoseStream_;
     const ::grpc::internal::RpcMethod rpcmethod_GetLeftArmPoseRelatedStream_;
     const ::grpc::internal::RpcMethod rpcmethod_GetRightArmPoseRelatedStream_;
     const ::grpc::internal::RpcMethod rpcmethod_GetHeadPoseRelatedStream_;
+    const ::grpc::internal::RpcMethod rpcmethod_GetHeadCameraStream_;
   };
   static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
 
@@ -233,12 +289,37 @@ class VR final {
    public:
     Service();
     virtual ~Service();
+    // Enable related-pose publication and establish the driver reference at enable
+    // time, or disable it. Success acknowledges the switch, not tracking validity.
+    // No automatic retry: another enable request may establish a new reference.
+    virtual ::grpc::Status SetControlEnabled(::grpc::ServerContext* context, const ::xr::sdk::v2::VRControlEnabledParam* request, ::xr::sdk::v2::EmptyResult* response);
     virtual ::grpc::Status GetLeftArmPoseStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::PoseStampedResult>* writer);
     virtual ::grpc::Status GetRightArmPoseStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::PoseStampedResult>* writer);
     virtual ::grpc::Status GetHeadPoseStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::PoseStampedResult>* writer);
     virtual ::grpc::Status GetLeftArmPoseRelatedStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::PoseStampedResult>* writer);
     virtual ::grpc::Status GetRightArmPoseRelatedStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::PoseStampedResult>* writer);
     virtual ::grpc::Status GetHeadPoseRelatedStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::PoseStampedResult>* writer);
+    virtual ::grpc::Status GetHeadCameraStream(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* writer);
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_SetControlEnabled : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_SetControlEnabled() {
+      ::grpc::Service::MarkMethodAsync(0);
+    }
+    ~WithAsyncMethod_SetControlEnabled() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status SetControlEnabled(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::VRControlEnabledParam* /*request*/, ::xr::sdk::v2::EmptyResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestSetControlEnabled(::grpc::ServerContext* context, ::xr::sdk::v2::VRControlEnabledParam* request, ::grpc::ServerAsyncResponseWriter< ::xr::sdk::v2::EmptyResult>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+    }
   };
   template <class BaseClass>
   class WithAsyncMethod_GetLeftArmPoseStream : public BaseClass {
@@ -246,7 +327,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_GetLeftArmPoseStream() {
-      ::grpc::Service::MarkMethodAsync(0);
+      ::grpc::Service::MarkMethodAsync(1);
     }
     ~WithAsyncMethod_GetLeftArmPoseStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -257,7 +338,7 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetLeftArmPoseStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::PoseStampedResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(0, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(1, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -266,7 +347,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_GetRightArmPoseStream() {
-      ::grpc::Service::MarkMethodAsync(1);
+      ::grpc::Service::MarkMethodAsync(2);
     }
     ~WithAsyncMethod_GetRightArmPoseStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -277,7 +358,7 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetRightArmPoseStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::PoseStampedResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(1, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(2, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -286,7 +367,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_GetHeadPoseStream() {
-      ::grpc::Service::MarkMethodAsync(2);
+      ::grpc::Service::MarkMethodAsync(3);
     }
     ~WithAsyncMethod_GetHeadPoseStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -297,7 +378,7 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetHeadPoseStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::PoseStampedResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(2, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(3, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -306,7 +387,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_GetLeftArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodAsync(3);
+      ::grpc::Service::MarkMethodAsync(4);
     }
     ~WithAsyncMethod_GetLeftArmPoseRelatedStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -317,7 +398,7 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetLeftArmPoseRelatedStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::PoseStampedResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(3, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(4, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -326,7 +407,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_GetRightArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodAsync(4);
+      ::grpc::Service::MarkMethodAsync(5);
     }
     ~WithAsyncMethod_GetRightArmPoseRelatedStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -337,7 +418,7 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetRightArmPoseRelatedStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::PoseStampedResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(4, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(5, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -346,7 +427,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithAsyncMethod_GetHeadPoseRelatedStream() {
-      ::grpc::Service::MarkMethodAsync(5);
+      ::grpc::Service::MarkMethodAsync(6);
     }
     ~WithAsyncMethod_GetHeadPoseRelatedStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -357,17 +438,64 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetHeadPoseRelatedStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::PoseStampedResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(5, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(6, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
-  typedef WithAsyncMethod_GetLeftArmPoseStream<WithAsyncMethod_GetRightArmPoseStream<WithAsyncMethod_GetHeadPoseStream<WithAsyncMethod_GetLeftArmPoseRelatedStream<WithAsyncMethod_GetRightArmPoseRelatedStream<WithAsyncMethod_GetHeadPoseRelatedStream<Service > > > > > > AsyncService;
+  template <class BaseClass>
+  class WithAsyncMethod_GetHeadCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_GetHeadCameraStream() {
+      ::grpc::Service::MarkMethodAsync(7);
+    }
+    ~WithAsyncMethod_GetHeadCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetHeadCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetHeadCameraStream(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncWriter< ::xr::sdk::v2::CompressedImageResult>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncServerStreaming(7, context, request, writer, new_call_cq, notification_cq, tag);
+    }
+  };
+  typedef WithAsyncMethod_SetControlEnabled<WithAsyncMethod_GetLeftArmPoseStream<WithAsyncMethod_GetRightArmPoseStream<WithAsyncMethod_GetHeadPoseStream<WithAsyncMethod_GetLeftArmPoseRelatedStream<WithAsyncMethod_GetRightArmPoseRelatedStream<WithAsyncMethod_GetHeadPoseRelatedStream<WithAsyncMethod_GetHeadCameraStream<Service > > > > > > > > AsyncService;
+  template <class BaseClass>
+  class WithCallbackMethod_SetControlEnabled : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_SetControlEnabled() {
+      ::grpc::Service::MarkMethodCallback(0,
+          new ::grpc::internal::CallbackUnaryHandler< ::xr::sdk::v2::VRControlEnabledParam, ::xr::sdk::v2::EmptyResult>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::xr::sdk::v2::VRControlEnabledParam* request, ::xr::sdk::v2::EmptyResult* response) { return this->SetControlEnabled(context, request, response); }));}
+    void SetMessageAllocatorFor_SetControlEnabled(
+        ::grpc::MessageAllocator< ::xr::sdk::v2::VRControlEnabledParam, ::xr::sdk::v2::EmptyResult>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(0);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::xr::sdk::v2::VRControlEnabledParam, ::xr::sdk::v2::EmptyResult>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_SetControlEnabled() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status SetControlEnabled(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::VRControlEnabledParam* /*request*/, ::xr::sdk::v2::EmptyResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* SetControlEnabled(
+      ::grpc::CallbackServerContext* /*context*/, const ::xr::sdk::v2::VRControlEnabledParam* /*request*/, ::xr::sdk::v2::EmptyResult* /*response*/)  { return nullptr; }
+  };
   template <class BaseClass>
   class WithCallbackMethod_GetLeftArmPoseStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_GetLeftArmPoseStream() {
-      ::grpc::Service::MarkMethodCallback(0,
+      ::grpc::Service::MarkMethodCallback(1,
           new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetLeftArmPoseStream(context, request); }));
@@ -389,7 +517,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_GetRightArmPoseStream() {
-      ::grpc::Service::MarkMethodCallback(1,
+      ::grpc::Service::MarkMethodCallback(2,
           new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetRightArmPoseStream(context, request); }));
@@ -411,7 +539,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_GetHeadPoseStream() {
-      ::grpc::Service::MarkMethodCallback(2,
+      ::grpc::Service::MarkMethodCallback(3,
           new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetHeadPoseStream(context, request); }));
@@ -433,7 +561,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_GetLeftArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodCallback(3,
+      ::grpc::Service::MarkMethodCallback(4,
           new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetLeftArmPoseRelatedStream(context, request); }));
@@ -455,7 +583,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_GetRightArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodCallback(4,
+      ::grpc::Service::MarkMethodCallback(5,
           new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetRightArmPoseRelatedStream(context, request); }));
@@ -477,7 +605,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithCallbackMethod_GetHeadPoseRelatedStream() {
-      ::grpc::Service::MarkMethodCallback(5,
+      ::grpc::Service::MarkMethodCallback(6,
           new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](
                    ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetHeadPoseRelatedStream(context, request); }));
@@ -493,15 +621,54 @@ class VR final {
     virtual ::grpc::ServerWriteReactor< ::xr::sdk::v2::PoseStampedResult>* GetHeadPoseRelatedStream(
       ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/)  { return nullptr; }
   };
-  typedef WithCallbackMethod_GetLeftArmPoseStream<WithCallbackMethod_GetRightArmPoseStream<WithCallbackMethod_GetHeadPoseStream<WithCallbackMethod_GetLeftArmPoseRelatedStream<WithCallbackMethod_GetRightArmPoseRelatedStream<WithCallbackMethod_GetHeadPoseRelatedStream<Service > > > > > > CallbackService;
+  template <class BaseClass>
+  class WithCallbackMethod_GetHeadCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_GetHeadCameraStream() {
+      ::grpc::Service::MarkMethodCallback(7,
+          new ::grpc::internal::CallbackServerStreamingHandler< ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request) { return this->GetHeadCameraStream(context, request); }));
+    }
+    ~WithCallbackMethod_GetHeadCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetHeadCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerWriteReactor< ::xr::sdk::v2::CompressedImageResult>* GetHeadCameraStream(
+      ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/)  { return nullptr; }
+  };
+  typedef WithCallbackMethod_SetControlEnabled<WithCallbackMethod_GetLeftArmPoseStream<WithCallbackMethod_GetRightArmPoseStream<WithCallbackMethod_GetHeadPoseStream<WithCallbackMethod_GetLeftArmPoseRelatedStream<WithCallbackMethod_GetRightArmPoseRelatedStream<WithCallbackMethod_GetHeadPoseRelatedStream<WithCallbackMethod_GetHeadCameraStream<Service > > > > > > > > CallbackService;
   typedef CallbackService ExperimentalCallbackService;
+  template <class BaseClass>
+  class WithGenericMethod_SetControlEnabled : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_SetControlEnabled() {
+      ::grpc::Service::MarkMethodGeneric(0);
+    }
+    ~WithGenericMethod_SetControlEnabled() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status SetControlEnabled(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::VRControlEnabledParam* /*request*/, ::xr::sdk::v2::EmptyResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
   template <class BaseClass>
   class WithGenericMethod_GetLeftArmPoseStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_GetLeftArmPoseStream() {
-      ::grpc::Service::MarkMethodGeneric(0);
+      ::grpc::Service::MarkMethodGeneric(1);
     }
     ~WithGenericMethod_GetLeftArmPoseStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -518,7 +685,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_GetRightArmPoseStream() {
-      ::grpc::Service::MarkMethodGeneric(1);
+      ::grpc::Service::MarkMethodGeneric(2);
     }
     ~WithGenericMethod_GetRightArmPoseStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -535,7 +702,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_GetHeadPoseStream() {
-      ::grpc::Service::MarkMethodGeneric(2);
+      ::grpc::Service::MarkMethodGeneric(3);
     }
     ~WithGenericMethod_GetHeadPoseStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -552,7 +719,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_GetLeftArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodGeneric(3);
+      ::grpc::Service::MarkMethodGeneric(4);
     }
     ~WithGenericMethod_GetLeftArmPoseRelatedStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -569,7 +736,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_GetRightArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodGeneric(4);
+      ::grpc::Service::MarkMethodGeneric(5);
     }
     ~WithGenericMethod_GetRightArmPoseRelatedStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -586,7 +753,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithGenericMethod_GetHeadPoseRelatedStream() {
-      ::grpc::Service::MarkMethodGeneric(5);
+      ::grpc::Service::MarkMethodGeneric(6);
     }
     ~WithGenericMethod_GetHeadPoseRelatedStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -598,12 +765,49 @@ class VR final {
     }
   };
   template <class BaseClass>
+  class WithGenericMethod_GetHeadCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_GetHeadCameraStream() {
+      ::grpc::Service::MarkMethodGeneric(7);
+    }
+    ~WithGenericMethod_GetHeadCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetHeadCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_SetControlEnabled : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_SetControlEnabled() {
+      ::grpc::Service::MarkMethodRaw(0);
+    }
+    ~WithRawMethod_SetControlEnabled() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status SetControlEnabled(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::VRControlEnabledParam* /*request*/, ::xr::sdk::v2::EmptyResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestSetControlEnabled(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
   class WithRawMethod_GetLeftArmPoseStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_GetLeftArmPoseStream() {
-      ::grpc::Service::MarkMethodRaw(0);
+      ::grpc::Service::MarkMethodRaw(1);
     }
     ~WithRawMethod_GetLeftArmPoseStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -614,7 +818,7 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetLeftArmPoseStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(0, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(1, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -623,7 +827,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_GetRightArmPoseStream() {
-      ::grpc::Service::MarkMethodRaw(1);
+      ::grpc::Service::MarkMethodRaw(2);
     }
     ~WithRawMethod_GetRightArmPoseStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -634,7 +838,7 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetRightArmPoseStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(1, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(2, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -643,7 +847,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_GetHeadPoseStream() {
-      ::grpc::Service::MarkMethodRaw(2);
+      ::grpc::Service::MarkMethodRaw(3);
     }
     ~WithRawMethod_GetHeadPoseStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -654,7 +858,7 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetHeadPoseStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(2, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(3, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -663,7 +867,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_GetLeftArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodRaw(3);
+      ::grpc::Service::MarkMethodRaw(4);
     }
     ~WithRawMethod_GetLeftArmPoseRelatedStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -674,7 +878,7 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetLeftArmPoseRelatedStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(3, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(4, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -683,7 +887,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_GetRightArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodRaw(4);
+      ::grpc::Service::MarkMethodRaw(5);
     }
     ~WithRawMethod_GetRightArmPoseRelatedStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -694,7 +898,7 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetRightArmPoseRelatedStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(4, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(5, context, request, writer, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -703,7 +907,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawMethod_GetHeadPoseRelatedStream() {
-      ::grpc::Service::MarkMethodRaw(5);
+      ::grpc::Service::MarkMethodRaw(6);
     }
     ~WithRawMethod_GetHeadPoseRelatedStream() override {
       BaseClassMustBeDerivedFromService(this);
@@ -714,8 +918,50 @@ class VR final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     void RequestGetHeadPoseRelatedStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
-      ::grpc::Service::RequestAsyncServerStreaming(5, context, request, writer, new_call_cq, notification_cq, tag);
+      ::grpc::Service::RequestAsyncServerStreaming(6, context, request, writer, new_call_cq, notification_cq, tag);
     }
+  };
+  template <class BaseClass>
+  class WithRawMethod_GetHeadCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_GetHeadCameraStream() {
+      ::grpc::Service::MarkMethodRaw(7);
+    }
+    ~WithRawMethod_GetHeadCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetHeadCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetHeadCameraStream(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncWriter< ::grpc::ByteBuffer>* writer, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncServerStreaming(7, context, request, writer, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_SetControlEnabled : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_SetControlEnabled() {
+      ::grpc::Service::MarkMethodRawCallback(0,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->SetControlEnabled(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_SetControlEnabled() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status SetControlEnabled(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::VRControlEnabledParam* /*request*/, ::xr::sdk::v2::EmptyResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* SetControlEnabled(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
   };
   template <class BaseClass>
   class WithRawCallbackMethod_GetLeftArmPoseStream : public BaseClass {
@@ -723,7 +969,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_GetLeftArmPoseStream() {
-      ::grpc::Service::MarkMethodRawCallback(0,
+      ::grpc::Service::MarkMethodRawCallback(1,
           new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetLeftArmPoseStream(context, request); }));
@@ -745,7 +991,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_GetRightArmPoseStream() {
-      ::grpc::Service::MarkMethodRawCallback(1,
+      ::grpc::Service::MarkMethodRawCallback(2,
           new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetRightArmPoseStream(context, request); }));
@@ -767,7 +1013,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_GetHeadPoseStream() {
-      ::grpc::Service::MarkMethodRawCallback(2,
+      ::grpc::Service::MarkMethodRawCallback(3,
           new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetHeadPoseStream(context, request); }));
@@ -789,7 +1035,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_GetLeftArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodRawCallback(3,
+      ::grpc::Service::MarkMethodRawCallback(4,
           new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetLeftArmPoseRelatedStream(context, request); }));
@@ -811,7 +1057,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_GetRightArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodRawCallback(4,
+      ::grpc::Service::MarkMethodRawCallback(5,
           new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetRightArmPoseRelatedStream(context, request); }));
@@ -833,7 +1079,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithRawCallbackMethod_GetHeadPoseRelatedStream() {
-      ::grpc::Service::MarkMethodRawCallback(5,
+      ::grpc::Service::MarkMethodRawCallback(6,
           new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
             [this](
                    ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetHeadPoseRelatedStream(context, request); }));
@@ -849,14 +1095,63 @@ class VR final {
     virtual ::grpc::ServerWriteReactor< ::grpc::ByteBuffer>* GetHeadPoseRelatedStream(
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/)  { return nullptr; }
   };
-  typedef Service StreamedUnaryService;
+  template <class BaseClass>
+  class WithRawCallbackMethod_GetHeadCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_GetHeadCameraStream() {
+      ::grpc::Service::MarkMethodRawCallback(7,
+          new ::grpc::internal::CallbackServerStreamingHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const::grpc::ByteBuffer* request) { return this->GetHeadCameraStream(context, request); }));
+    }
+    ~WithRawCallbackMethod_GetHeadCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetHeadCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerWriteReactor< ::grpc::ByteBuffer>* GetHeadCameraStream(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_SetControlEnabled : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_SetControlEnabled() {
+      ::grpc::Service::MarkMethodStreamed(0,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::xr::sdk::v2::VRControlEnabledParam, ::xr::sdk::v2::EmptyResult>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::xr::sdk::v2::VRControlEnabledParam, ::xr::sdk::v2::EmptyResult>* streamer) {
+                       return this->StreamedSetControlEnabled(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_SetControlEnabled() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status SetControlEnabled(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::VRControlEnabledParam* /*request*/, ::xr::sdk::v2::EmptyResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedSetControlEnabled(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::xr::sdk::v2::VRControlEnabledParam,::xr::sdk::v2::EmptyResult>* server_unary_streamer) = 0;
+  };
+  typedef WithStreamedUnaryMethod_SetControlEnabled<Service > StreamedUnaryService;
   template <class BaseClass>
   class WithSplitStreamingMethod_GetLeftArmPoseStream : public BaseClass {
    private:
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithSplitStreamingMethod_GetLeftArmPoseStream() {
-      ::grpc::Service::MarkMethodStreamed(0,
+      ::grpc::Service::MarkMethodStreamed(1,
         new ::grpc::internal::SplitServerStreamingHandler<
           ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](::grpc::ServerContext* context,
@@ -883,7 +1178,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithSplitStreamingMethod_GetRightArmPoseStream() {
-      ::grpc::Service::MarkMethodStreamed(1,
+      ::grpc::Service::MarkMethodStreamed(2,
         new ::grpc::internal::SplitServerStreamingHandler<
           ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](::grpc::ServerContext* context,
@@ -910,7 +1205,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithSplitStreamingMethod_GetHeadPoseStream() {
-      ::grpc::Service::MarkMethodStreamed(2,
+      ::grpc::Service::MarkMethodStreamed(3,
         new ::grpc::internal::SplitServerStreamingHandler<
           ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](::grpc::ServerContext* context,
@@ -937,7 +1232,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithSplitStreamingMethod_GetLeftArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodStreamed(3,
+      ::grpc::Service::MarkMethodStreamed(4,
         new ::grpc::internal::SplitServerStreamingHandler<
           ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](::grpc::ServerContext* context,
@@ -964,7 +1259,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithSplitStreamingMethod_GetRightArmPoseRelatedStream() {
-      ::grpc::Service::MarkMethodStreamed(4,
+      ::grpc::Service::MarkMethodStreamed(5,
         new ::grpc::internal::SplitServerStreamingHandler<
           ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](::grpc::ServerContext* context,
@@ -991,7 +1286,7 @@ class VR final {
     void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
    public:
     WithSplitStreamingMethod_GetHeadPoseRelatedStream() {
-      ::grpc::Service::MarkMethodStreamed(5,
+      ::grpc::Service::MarkMethodStreamed(6,
         new ::grpc::internal::SplitServerStreamingHandler<
           ::google::protobuf::Empty, ::xr::sdk::v2::PoseStampedResult>(
             [this](::grpc::ServerContext* context,
@@ -1012,8 +1307,35 @@ class VR final {
     // replace default version of method with split streamed
     virtual ::grpc::Status StreamedGetHeadPoseRelatedStream(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::google::protobuf::Empty,::xr::sdk::v2::PoseStampedResult>* server_split_streamer) = 0;
   };
-  typedef WithSplitStreamingMethod_GetLeftArmPoseStream<WithSplitStreamingMethod_GetRightArmPoseStream<WithSplitStreamingMethod_GetHeadPoseStream<WithSplitStreamingMethod_GetLeftArmPoseRelatedStream<WithSplitStreamingMethod_GetRightArmPoseRelatedStream<WithSplitStreamingMethod_GetHeadPoseRelatedStream<Service > > > > > > SplitStreamedService;
-  typedef WithSplitStreamingMethod_GetLeftArmPoseStream<WithSplitStreamingMethod_GetRightArmPoseStream<WithSplitStreamingMethod_GetHeadPoseStream<WithSplitStreamingMethod_GetLeftArmPoseRelatedStream<WithSplitStreamingMethod_GetRightArmPoseRelatedStream<WithSplitStreamingMethod_GetHeadPoseRelatedStream<Service > > > > > > StreamedService;
+  template <class BaseClass>
+  class WithSplitStreamingMethod_GetHeadCameraStream : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithSplitStreamingMethod_GetHeadCameraStream() {
+      ::grpc::Service::MarkMethodStreamed(7,
+        new ::grpc::internal::SplitServerStreamingHandler<
+          ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerSplitStreamer<
+                     ::google::protobuf::Empty, ::xr::sdk::v2::CompressedImageResult>* streamer) {
+                       return this->StreamedGetHeadCameraStream(context,
+                         streamer);
+                  }));
+    }
+    ~WithSplitStreamingMethod_GetHeadCameraStream() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status GetHeadCameraStream(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::grpc::ServerWriter< ::xr::sdk::v2::CompressedImageResult>* /*writer*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with split streamed
+    virtual ::grpc::Status StreamedGetHeadCameraStream(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::google::protobuf::Empty,::xr::sdk::v2::CompressedImageResult>* server_split_streamer) = 0;
+  };
+  typedef WithSplitStreamingMethod_GetLeftArmPoseStream<WithSplitStreamingMethod_GetRightArmPoseStream<WithSplitStreamingMethod_GetHeadPoseStream<WithSplitStreamingMethod_GetLeftArmPoseRelatedStream<WithSplitStreamingMethod_GetRightArmPoseRelatedStream<WithSplitStreamingMethod_GetHeadPoseRelatedStream<WithSplitStreamingMethod_GetHeadCameraStream<Service > > > > > > > SplitStreamedService;
+  typedef WithStreamedUnaryMethod_SetControlEnabled<WithSplitStreamingMethod_GetLeftArmPoseStream<WithSplitStreamingMethod_GetRightArmPoseStream<WithSplitStreamingMethod_GetHeadPoseStream<WithSplitStreamingMethod_GetLeftArmPoseRelatedStream<WithSplitStreamingMethod_GetRightArmPoseRelatedStream<WithSplitStreamingMethod_GetHeadPoseRelatedStream<WithSplitStreamingMethod_GetHeadCameraStream<Service > > > > > > > > StreamedService;
 };
 
 }  // namespace v2

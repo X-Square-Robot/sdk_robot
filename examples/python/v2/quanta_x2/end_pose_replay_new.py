@@ -198,7 +198,7 @@ def restore_idle_mode(robot):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("episode", nargs="?")
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument("--arm", choices=("left", "right", "both"), default="both")
     parser.add_argument("--speed", type=float, default=1.0)
     parser.add_argument("--include-waist", action=argparse.BooleanOptionalAction, default=True)

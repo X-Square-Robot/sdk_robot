@@ -353,8 +353,8 @@ def main(
     ],
     server: Annotated[
         str,
-        typer.Option(help="Robot server address, e.g. localhost:50051"),
-    ] = "localhost:50051",
+        typer.Option(help="Robot server address, e.g. localhost:55051"),
+    ] = "localhost:55051",
     arm: Annotated[
         ArmName,
         typer.Option(help="Arm end pose to replay: left, right, or both"),
