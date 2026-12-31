@@ -18,6 +18,7 @@ std::string ModelNameFromType(int model);
 // 直接撞 UNIMPLEMENTED。认不出来（空串/未知型号）返回空串，调用方回退
 // ModelNameFromType。
 std::string ModelKeyFromDeviceName(std::string_view device_model);
+bool IsTwinDex3FModel(std::string_view model, std::string_view reported);
 bool Ex002SupportsService(std::string_view service);
 bool Ex002SupportsRpc(std::string_view service, std::string_view rpc);
 std::vector<std::string> Ex002Services();

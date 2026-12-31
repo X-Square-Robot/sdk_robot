@@ -14,6 +14,8 @@ Users can directly modify these files to customize their own data collection wor
 
 See `data_collection_example.py`
 
+On Quanta X1 the example probes head RGB. If the server reports that camera is unsupported, it probes the left eye and records both eyes, wrists and elbows. Pass `--binocular` or `--no-binocular` to force the camera layout. Network errors and image read timeouts are reported before recording starts.
+
 ## Aligned Data Accuracy (`episode.json`)
 
 `episode.json` is what you ship for training. Each raw stream is resampled onto the

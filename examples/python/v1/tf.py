@@ -150,8 +150,8 @@ def main(
         str, typer.Option(help="Action: static, stream, tree")
     ] = "static",
     server: Annotated[
-        str, typer.Option(help="Server address, e.g., localhost:50051")
-    ] = "localhost:50051",
+        str, typer.Option(help="Server address, e.g., localhost:55051")
+    ] = "localhost:55051",
 ):
     robot = connect(f"x2://{server}")
     print("Connected to robot.")

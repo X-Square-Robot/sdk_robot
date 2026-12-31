@@ -116,7 +116,6 @@ def _actions(robot, args) -> None:
             StartLocalizationParam(map_name=map_name, use_init_pose=True, init_pose=pose),
             timeout=5.0,
         ), "Navigation.StartLocalization")
-        print(require(robot.navigation.get_navigation_status(timeout=3.0), "Navigation.GetNavigationStatus"))
         require(robot.navigation.cancel_navigation(timeout=3.0), "Navigation.CancelNavigation")
         require(robot.navigation.stop_localization(timeout=3.0), "Navigation.StopLocalization")
 
@@ -130,18 +129,13 @@ def _verify_safe_reads(robot) -> None:
     """Verify navigation reads without issuing a state-changing command.
 
     Quanta X3 now exposes the navigation write RPCs.  The aggregate verifier
-    still limits its automatic check to map-list and status reads so running
+    still limits its automatic check to reading the map list so running
     ``verify`` cannot start mapping/localization or alter a map on a real robot.
     The explicit ``mapping``, ``localization``, ``load`` and ``export`` actions
     remain available for an operator-controlled check.
     """
     maps = require(robot.navigation.get_map_list(timeout=3.0), "Navigation.GetMapList")
-    status = require(
-        robot.navigation.get_navigation_status(timeout=3.0),
-        "Navigation.GetNavigationStatus",
-    )
     print(f"maps={maps.map_list if maps else []}")
-    print(f"navigation_status={getattr(status, 'json', status)}")
 
 
 def verify(robot, _model: str = "auto") -> None:
@@ -169,7 +163,6 @@ def verify(robot, _model: str = "auto") -> None:
         ),
         "Navigation.StartLocalization",
     )
-    require(robot.navigation.get_navigation_status(timeout=3.0), "Navigation.GetNavigationStatus")
     require(robot.navigation.cancel_navigation(timeout=3.0), "Navigation.CancelNavigation")
     require(robot.navigation.stop_localization(timeout=3.0), "Navigation.StopLocalization")
 

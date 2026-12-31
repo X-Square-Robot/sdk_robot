@@ -83,7 +83,7 @@ def restore_idle_mode(robot):
 
 
 def main(
-    server: Annotated[str, typer.Option(help="server address, e.g., localhost:50051")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="server address, e.g., localhost:55051")] = "localhost:55051",
     action: Annotated[str, typer.Option(help="action: move, stream")] = "move",
     gripper: Annotated[str, typer.Option(help="gripper: left, right")] = "left",
     gripper_type: Annotated[str, typer.Option("--gripper-type", help="gripper type: g (range 0.0~1.89) or c (range 0.0~25.2)")] = "g",

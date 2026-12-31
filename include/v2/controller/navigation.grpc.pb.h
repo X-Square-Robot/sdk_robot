@@ -125,6 +125,27 @@ class Navigation final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::JsonResult>> PrepareAsyncGetNavigationStatus(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::JsonResult>>(PrepareAsyncGetNavigationStatusRaw(context, request, cq));
     }
+    virtual ::grpc::Status GetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest& request, ::xr::sdk::v2::NavigationParametersResult* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::NavigationParametersResult>> AsyncGetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::NavigationParametersResult>>(AsyncGetParametersRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::NavigationParametersResult>> PrepareAsyncGetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::NavigationParametersResult>>(PrepareAsyncGetParametersRaw(context, request, cq));
+    }
+    virtual ::grpc::Status SetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest& request, ::xr::sdk::v2::SetNavigationParametersResult* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::SetNavigationParametersResult>> AsyncSetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::SetNavigationParametersResult>>(AsyncSetParametersRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::SetNavigationParametersResult>> PrepareAsyncSetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::SetNavigationParametersResult>>(PrepareAsyncSetParametersRaw(context, request, cq));
+    }
+    virtual ::grpc::Status ResetParameters(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::xr::sdk::v2::ResetNavigationParametersResult* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::ResetNavigationParametersResult>> AsyncResetParameters(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::ResetNavigationParametersResult>>(AsyncResetParametersRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::ResetNavigationParametersResult>> PrepareAsyncResetParameters(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::ResetNavigationParametersResult>>(PrepareAsyncResetParametersRaw(context, request, cq));
+    }
     class async_interface {
      public:
       virtual ~async_interface() {}
@@ -150,6 +171,12 @@ class Navigation final {
       virtual void GetHumanTrackingInfo(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JsonResult* response, ::grpc::ClientUnaryReactor* reactor) = 0;
       virtual void GetNavigationStatus(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JsonResult* response, std::function<void(::grpc::Status)>) = 0;
       virtual void GetNavigationStatus(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JsonResult* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void GetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest* request, ::xr::sdk::v2::NavigationParametersResult* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void GetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest* request, ::xr::sdk::v2::NavigationParametersResult* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void SetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest* request, ::xr::sdk::v2::SetNavigationParametersResult* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void SetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest* request, ::xr::sdk::v2::SetNavigationParametersResult* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      virtual void ResetParameters(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::ResetNavigationParametersResult* response, std::function<void(::grpc::Status)>) = 0;
+      virtual void ResetParameters(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::ResetNavigationParametersResult* response, ::grpc::ClientUnaryReactor* reactor) = 0;
     };
     typedef class async_interface experimental_async_interface;
     virtual class async_interface* async() { return nullptr; }
@@ -181,6 +208,12 @@ class Navigation final {
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::JsonResult>* PrepareAsyncGetHumanTrackingInfoRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::JsonResult>* AsyncGetNavigationStatusRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
     virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::JsonResult>* PrepareAsyncGetNavigationStatusRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::NavigationParametersResult>* AsyncGetParametersRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::NavigationParametersResult>* PrepareAsyncGetParametersRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::SetNavigationParametersResult>* AsyncSetParametersRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::SetNavigationParametersResult>* PrepareAsyncSetParametersRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::ResetNavigationParametersResult>* AsyncResetParametersRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::xr::sdk::v2::ResetNavigationParametersResult>* PrepareAsyncResetParametersRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) = 0;
   };
   class Stub final : public StubInterface {
    public:
@@ -273,6 +306,27 @@ class Navigation final {
     std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::JsonResult>> PrepareAsyncGetNavigationStatus(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
       return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::JsonResult>>(PrepareAsyncGetNavigationStatusRaw(context, request, cq));
     }
+    ::grpc::Status GetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest& request, ::xr::sdk::v2::NavigationParametersResult* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::NavigationParametersResult>> AsyncGetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::NavigationParametersResult>>(AsyncGetParametersRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::NavigationParametersResult>> PrepareAsyncGetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::NavigationParametersResult>>(PrepareAsyncGetParametersRaw(context, request, cq));
+    }
+    ::grpc::Status SetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest& request, ::xr::sdk::v2::SetNavigationParametersResult* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::SetNavigationParametersResult>> AsyncSetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::SetNavigationParametersResult>>(AsyncSetParametersRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::SetNavigationParametersResult>> PrepareAsyncSetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::SetNavigationParametersResult>>(PrepareAsyncSetParametersRaw(context, request, cq));
+    }
+    ::grpc::Status ResetParameters(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::xr::sdk::v2::ResetNavigationParametersResult* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::ResetNavigationParametersResult>> AsyncResetParameters(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::ResetNavigationParametersResult>>(AsyncResetParametersRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::ResetNavigationParametersResult>> PrepareAsyncResetParameters(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::ResetNavigationParametersResult>>(PrepareAsyncResetParametersRaw(context, request, cq));
+    }
     class async final :
       public StubInterface::async_interface {
      public:
@@ -298,6 +352,12 @@ class Navigation final {
       void GetHumanTrackingInfo(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JsonResult* response, ::grpc::ClientUnaryReactor* reactor) override;
       void GetNavigationStatus(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JsonResult* response, std::function<void(::grpc::Status)>) override;
       void GetNavigationStatus(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JsonResult* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void GetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest* request, ::xr::sdk::v2::NavigationParametersResult* response, std::function<void(::grpc::Status)>) override;
+      void GetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest* request, ::xr::sdk::v2::NavigationParametersResult* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void SetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest* request, ::xr::sdk::v2::SetNavigationParametersResult* response, std::function<void(::grpc::Status)>) override;
+      void SetParameters(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest* request, ::xr::sdk::v2::SetNavigationParametersResult* response, ::grpc::ClientUnaryReactor* reactor) override;
+      void ResetParameters(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::ResetNavigationParametersResult* response, std::function<void(::grpc::Status)>) override;
+      void ResetParameters(::grpc::ClientContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::ResetNavigationParametersResult* response, ::grpc::ClientUnaryReactor* reactor) override;
      private:
       friend class Stub;
       explicit async(Stub* stub): stub_(stub) { }
@@ -335,6 +395,12 @@ class Navigation final {
     ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::JsonResult>* PrepareAsyncGetHumanTrackingInfoRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::JsonResult>* AsyncGetNavigationStatusRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
     ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::JsonResult>* PrepareAsyncGetNavigationStatusRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::NavigationParametersResult>* AsyncGetParametersRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::NavigationParametersResult>* PrepareAsyncGetParametersRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::SetNavigationParametersResult>* AsyncSetParametersRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::SetNavigationParametersResult>* PrepareAsyncSetParametersRaw(::grpc::ClientContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::ResetNavigationParametersResult>* AsyncResetParametersRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::xr::sdk::v2::ResetNavigationParametersResult>* PrepareAsyncResetParametersRaw(::grpc::ClientContext* context, const ::google::protobuf::Empty& request, ::grpc::CompletionQueue* cq) override;
     const ::grpc::internal::RpcMethod rpcmethod_StartMapping_;
     const ::grpc::internal::RpcMethod rpcmethod_StopMapping_;
     const ::grpc::internal::RpcMethod rpcmethod_CancelMapping_;
@@ -347,6 +413,9 @@ class Navigation final {
     const ::grpc::internal::RpcMethod rpcmethod_GetMapList_;
     const ::grpc::internal::RpcMethod rpcmethod_GetHumanTrackingInfo_;
     const ::grpc::internal::RpcMethod rpcmethod_GetNavigationStatus_;
+    const ::grpc::internal::RpcMethod rpcmethod_GetParameters_;
+    const ::grpc::internal::RpcMethod rpcmethod_SetParameters_;
+    const ::grpc::internal::RpcMethod rpcmethod_ResetParameters_;
   };
   static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
 
@@ -366,6 +435,9 @@ class Navigation final {
     virtual ::grpc::Status GetMapList(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::MapListResult* response);
     virtual ::grpc::Status GetHumanTrackingInfo(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JsonResult* response);
     virtual ::grpc::Status GetNavigationStatus(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::JsonResult* response);
+    virtual ::grpc::Status GetParameters(::grpc::ServerContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest* request, ::xr::sdk::v2::NavigationParametersResult* response);
+    virtual ::grpc::Status SetParameters(::grpc::ServerContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest* request, ::xr::sdk::v2::SetNavigationParametersResult* response);
+    virtual ::grpc::Status ResetParameters(::grpc::ServerContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::ResetNavigationParametersResult* response);
   };
   template <class BaseClass>
   class WithAsyncMethod_StartMapping : public BaseClass {
@@ -607,7 +679,67 @@ class Navigation final {
       ::grpc::Service::RequestAsyncUnary(11, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
-  typedef WithAsyncMethod_StartMapping<WithAsyncMethod_StopMapping<WithAsyncMethod_CancelMapping<WithAsyncMethod_SetNavigationMode<WithAsyncMethod_StartLocalization<WithAsyncMethod_StopLocalization<WithAsyncMethod_CancelNavigation<WithAsyncMethod_LoadMap<WithAsyncMethod_ExportMap<WithAsyncMethod_GetMapList<WithAsyncMethod_GetHumanTrackingInfo<WithAsyncMethod_GetNavigationStatus<Service > > > > > > > > > > > > AsyncService;
+  template <class BaseClass>
+  class WithAsyncMethod_GetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_GetParameters() {
+      ::grpc::Service::MarkMethodAsync(12);
+    }
+    ~WithAsyncMethod_GetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::GetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::NavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetParameters(::grpc::ServerContext* context, ::xr::sdk::v2::GetNavigationParametersRequest* request, ::grpc::ServerAsyncResponseWriter< ::xr::sdk::v2::NavigationParametersResult>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(12, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_SetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_SetParameters() {
+      ::grpc::Service::MarkMethodAsync(13);
+    }
+    ~WithAsyncMethod_SetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status SetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::SetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::SetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestSetParameters(::grpc::ServerContext* context, ::xr::sdk::v2::SetNavigationParametersRequest* request, ::grpc::ServerAsyncResponseWriter< ::xr::sdk::v2::SetNavigationParametersResult>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(13, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_ResetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_ResetParameters() {
+      ::grpc::Service::MarkMethodAsync(14);
+    }
+    ~WithAsyncMethod_ResetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ResetParameters(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::xr::sdk::v2::ResetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestResetParameters(::grpc::ServerContext* context, ::google::protobuf::Empty* request, ::grpc::ServerAsyncResponseWriter< ::xr::sdk::v2::ResetNavigationParametersResult>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(14, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  typedef WithAsyncMethod_StartMapping<WithAsyncMethod_StopMapping<WithAsyncMethod_CancelMapping<WithAsyncMethod_SetNavigationMode<WithAsyncMethod_StartLocalization<WithAsyncMethod_StopLocalization<WithAsyncMethod_CancelNavigation<WithAsyncMethod_LoadMap<WithAsyncMethod_ExportMap<WithAsyncMethod_GetMapList<WithAsyncMethod_GetHumanTrackingInfo<WithAsyncMethod_GetNavigationStatus<WithAsyncMethod_GetParameters<WithAsyncMethod_SetParameters<WithAsyncMethod_ResetParameters<Service > > > > > > > > > > > > > > > AsyncService;
   template <class BaseClass>
   class WithCallbackMethod_StartMapping : public BaseClass {
    private:
@@ -922,7 +1054,88 @@ class Navigation final {
     virtual ::grpc::ServerUnaryReactor* GetNavigationStatus(
       ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::xr::sdk::v2::JsonResult* /*response*/)  { return nullptr; }
   };
-  typedef WithCallbackMethod_StartMapping<WithCallbackMethod_StopMapping<WithCallbackMethod_CancelMapping<WithCallbackMethod_SetNavigationMode<WithCallbackMethod_StartLocalization<WithCallbackMethod_StopLocalization<WithCallbackMethod_CancelNavigation<WithCallbackMethod_LoadMap<WithCallbackMethod_ExportMap<WithCallbackMethod_GetMapList<WithCallbackMethod_GetHumanTrackingInfo<WithCallbackMethod_GetNavigationStatus<Service > > > > > > > > > > > > CallbackService;
+  template <class BaseClass>
+  class WithCallbackMethod_GetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_GetParameters() {
+      ::grpc::Service::MarkMethodCallback(12,
+          new ::grpc::internal::CallbackUnaryHandler< ::xr::sdk::v2::GetNavigationParametersRequest, ::xr::sdk::v2::NavigationParametersResult>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::xr::sdk::v2::GetNavigationParametersRequest* request, ::xr::sdk::v2::NavigationParametersResult* response) { return this->GetParameters(context, request, response); }));}
+    void SetMessageAllocatorFor_GetParameters(
+        ::grpc::MessageAllocator< ::xr::sdk::v2::GetNavigationParametersRequest, ::xr::sdk::v2::NavigationParametersResult>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(12);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::xr::sdk::v2::GetNavigationParametersRequest, ::xr::sdk::v2::NavigationParametersResult>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_GetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::GetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::NavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* GetParameters(
+      ::grpc::CallbackServerContext* /*context*/, const ::xr::sdk::v2::GetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::NavigationParametersResult* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_SetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_SetParameters() {
+      ::grpc::Service::MarkMethodCallback(13,
+          new ::grpc::internal::CallbackUnaryHandler< ::xr::sdk::v2::SetNavigationParametersRequest, ::xr::sdk::v2::SetNavigationParametersResult>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::xr::sdk::v2::SetNavigationParametersRequest* request, ::xr::sdk::v2::SetNavigationParametersResult* response) { return this->SetParameters(context, request, response); }));}
+    void SetMessageAllocatorFor_SetParameters(
+        ::grpc::MessageAllocator< ::xr::sdk::v2::SetNavigationParametersRequest, ::xr::sdk::v2::SetNavigationParametersResult>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(13);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::xr::sdk::v2::SetNavigationParametersRequest, ::xr::sdk::v2::SetNavigationParametersResult>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_SetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status SetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::SetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::SetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* SetParameters(
+      ::grpc::CallbackServerContext* /*context*/, const ::xr::sdk::v2::SetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::SetNavigationParametersResult* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithCallbackMethod_ResetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithCallbackMethod_ResetParameters() {
+      ::grpc::Service::MarkMethodCallback(14,
+          new ::grpc::internal::CallbackUnaryHandler< ::google::protobuf::Empty, ::xr::sdk::v2::ResetNavigationParametersResult>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::google::protobuf::Empty* request, ::xr::sdk::v2::ResetNavigationParametersResult* response) { return this->ResetParameters(context, request, response); }));}
+    void SetMessageAllocatorFor_ResetParameters(
+        ::grpc::MessageAllocator< ::google::protobuf::Empty, ::xr::sdk::v2::ResetNavigationParametersResult>* allocator) {
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(14);
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::google::protobuf::Empty, ::xr::sdk::v2::ResetNavigationParametersResult>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~WithCallbackMethod_ResetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ResetParameters(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::xr::sdk::v2::ResetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* ResetParameters(
+      ::grpc::CallbackServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::xr::sdk::v2::ResetNavigationParametersResult* /*response*/)  { return nullptr; }
+  };
+  typedef WithCallbackMethod_StartMapping<WithCallbackMethod_StopMapping<WithCallbackMethod_CancelMapping<WithCallbackMethod_SetNavigationMode<WithCallbackMethod_StartLocalization<WithCallbackMethod_StopLocalization<WithCallbackMethod_CancelNavigation<WithCallbackMethod_LoadMap<WithCallbackMethod_ExportMap<WithCallbackMethod_GetMapList<WithCallbackMethod_GetHumanTrackingInfo<WithCallbackMethod_GetNavigationStatus<WithCallbackMethod_GetParameters<WithCallbackMethod_SetParameters<WithCallbackMethod_ResetParameters<Service > > > > > > > > > > > > > > > CallbackService;
   typedef CallbackService ExperimentalCallbackService;
   template <class BaseClass>
   class WithGenericMethod_StartMapping : public BaseClass {
@@ -1124,6 +1337,57 @@ class Navigation final {
     }
     // disable synchronous version of this method
     ::grpc::Status GetNavigationStatus(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::xr::sdk::v2::JsonResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_GetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_GetParameters() {
+      ::grpc::Service::MarkMethodGeneric(12);
+    }
+    ~WithGenericMethod_GetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::GetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::NavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_SetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_SetParameters() {
+      ::grpc::Service::MarkMethodGeneric(13);
+    }
+    ~WithGenericMethod_SetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status SetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::SetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::SetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithGenericMethod_ResetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_ResetParameters() {
+      ::grpc::Service::MarkMethodGeneric(14);
+    }
+    ~WithGenericMethod_ResetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ResetParameters(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::xr::sdk::v2::ResetNavigationParametersResult* /*response*/) override {
       abort();
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
@@ -1366,6 +1630,66 @@ class Navigation final {
     }
     void RequestGetNavigationStatus(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
       ::grpc::Service::RequestAsyncUnary(11, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_GetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_GetParameters() {
+      ::grpc::Service::MarkMethodRaw(12);
+    }
+    ~WithRawMethod_GetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::GetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::NavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestGetParameters(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(12, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_SetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_SetParameters() {
+      ::grpc::Service::MarkMethodRaw(13);
+    }
+    ~WithRawMethod_SetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status SetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::SetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::SetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestSetParameters(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(13, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_ResetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_ResetParameters() {
+      ::grpc::Service::MarkMethodRaw(14);
+    }
+    ~WithRawMethod_ResetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ResetParameters(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::xr::sdk::v2::ResetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestResetParameters(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(14, context, request, response, new_call_cq, notification_cq, tag);
     }
   };
   template <class BaseClass>
@@ -1630,6 +1954,72 @@ class Navigation final {
       return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
     }
     virtual ::grpc::ServerUnaryReactor* GetNavigationStatus(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_GetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_GetParameters() {
+      ::grpc::Service::MarkMethodRawCallback(12,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->GetParameters(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_GetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status GetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::GetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::NavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* GetParameters(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_SetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_SetParameters() {
+      ::grpc::Service::MarkMethodRawCallback(13,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->SetParameters(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_SetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status SetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::SetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::SetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* SetParameters(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithRawCallbackMethod_ResetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawCallbackMethod_ResetParameters() {
+      ::grpc::Service::MarkMethodRawCallback(14,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+                   ::grpc::CallbackServerContext* context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->ResetParameters(context, request, response); }));
+    }
+    ~WithRawCallbackMethod_ResetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ResetParameters(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::xr::sdk::v2::ResetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    virtual ::grpc::ServerUnaryReactor* ResetParameters(
       ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)  { return nullptr; }
   };
   template <class BaseClass>
@@ -1902,7 +2292,88 @@ class Navigation final {
     // replace default version of method with streamed unary
     virtual ::grpc::Status StreamedGetNavigationStatus(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::google::protobuf::Empty,::xr::sdk::v2::JsonResult>* server_unary_streamer) = 0;
   };
-  typedef WithStreamedUnaryMethod_StartMapping<WithStreamedUnaryMethod_StopMapping<WithStreamedUnaryMethod_CancelMapping<WithStreamedUnaryMethod_SetNavigationMode<WithStreamedUnaryMethod_StartLocalization<WithStreamedUnaryMethod_StopLocalization<WithStreamedUnaryMethod_CancelNavigation<WithStreamedUnaryMethod_GetMapList<WithStreamedUnaryMethod_GetHumanTrackingInfo<WithStreamedUnaryMethod_GetNavigationStatus<Service > > > > > > > > > > StreamedUnaryService;
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_GetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_GetParameters() {
+      ::grpc::Service::MarkMethodStreamed(12,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::xr::sdk::v2::GetNavigationParametersRequest, ::xr::sdk::v2::NavigationParametersResult>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::xr::sdk::v2::GetNavigationParametersRequest, ::xr::sdk::v2::NavigationParametersResult>* streamer) {
+                       return this->StreamedGetParameters(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_GetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status GetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::GetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::NavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedGetParameters(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::xr::sdk::v2::GetNavigationParametersRequest,::xr::sdk::v2::NavigationParametersResult>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_SetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_SetParameters() {
+      ::grpc::Service::MarkMethodStreamed(13,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::xr::sdk::v2::SetNavigationParametersRequest, ::xr::sdk::v2::SetNavigationParametersResult>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::xr::sdk::v2::SetNavigationParametersRequest, ::xr::sdk::v2::SetNavigationParametersResult>* streamer) {
+                       return this->StreamedSetParameters(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_SetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status SetParameters(::grpc::ServerContext* /*context*/, const ::xr::sdk::v2::SetNavigationParametersRequest* /*request*/, ::xr::sdk::v2::SetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedSetParameters(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::xr::sdk::v2::SetNavigationParametersRequest,::xr::sdk::v2::SetNavigationParametersResult>* server_unary_streamer) = 0;
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_ResetParameters : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_ResetParameters() {
+      ::grpc::Service::MarkMethodStreamed(14,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::google::protobuf::Empty, ::xr::sdk::v2::ResetNavigationParametersResult>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::google::protobuf::Empty, ::xr::sdk::v2::ResetNavigationParametersResult>* streamer) {
+                       return this->StreamedResetParameters(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_ResetParameters() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status ResetParameters(::grpc::ServerContext* /*context*/, const ::google::protobuf::Empty* /*request*/, ::xr::sdk::v2::ResetNavigationParametersResult* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedResetParameters(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::google::protobuf::Empty,::xr::sdk::v2::ResetNavigationParametersResult>* server_unary_streamer) = 0;
+  };
+  typedef WithStreamedUnaryMethod_StartMapping<WithStreamedUnaryMethod_StopMapping<WithStreamedUnaryMethod_CancelMapping<WithStreamedUnaryMethod_SetNavigationMode<WithStreamedUnaryMethod_StartLocalization<WithStreamedUnaryMethod_StopLocalization<WithStreamedUnaryMethod_CancelNavigation<WithStreamedUnaryMethod_GetMapList<WithStreamedUnaryMethod_GetHumanTrackingInfo<WithStreamedUnaryMethod_GetNavigationStatus<WithStreamedUnaryMethod_GetParameters<WithStreamedUnaryMethod_SetParameters<WithStreamedUnaryMethod_ResetParameters<Service > > > > > > > > > > > > > StreamedUnaryService;
   template <class BaseClass>
   class WithSplitStreamingMethod_ExportMap : public BaseClass {
    private:
@@ -1931,7 +2402,7 @@ class Navigation final {
     virtual ::grpc::Status StreamedExportMap(::grpc::ServerContext* context, ::grpc::ServerSplitStreamer< ::xr::sdk::v2::DownloadRequest,::xr::sdk::v2::DownloadResponseResult>* server_split_streamer) = 0;
   };
   typedef WithSplitStreamingMethod_ExportMap<Service > SplitStreamedService;
-  typedef WithStreamedUnaryMethod_StartMapping<WithStreamedUnaryMethod_StopMapping<WithStreamedUnaryMethod_CancelMapping<WithStreamedUnaryMethod_SetNavigationMode<WithStreamedUnaryMethod_StartLocalization<WithStreamedUnaryMethod_StopLocalization<WithStreamedUnaryMethod_CancelNavigation<WithSplitStreamingMethod_ExportMap<WithStreamedUnaryMethod_GetMapList<WithStreamedUnaryMethod_GetHumanTrackingInfo<WithStreamedUnaryMethod_GetNavigationStatus<Service > > > > > > > > > > > StreamedService;
+  typedef WithStreamedUnaryMethod_StartMapping<WithStreamedUnaryMethod_StopMapping<WithStreamedUnaryMethod_CancelMapping<WithStreamedUnaryMethod_SetNavigationMode<WithStreamedUnaryMethod_StartLocalization<WithStreamedUnaryMethod_StopLocalization<WithStreamedUnaryMethod_CancelNavigation<WithSplitStreamingMethod_ExportMap<WithStreamedUnaryMethod_GetMapList<WithStreamedUnaryMethod_GetHumanTrackingInfo<WithStreamedUnaryMethod_GetNavigationStatus<WithStreamedUnaryMethod_GetParameters<WithStreamedUnaryMethod_SetParameters<WithStreamedUnaryMethod_ResetParameters<Service > > > > > > > > > > > > > > StreamedService;
 };
 
 }  // namespace v2

@@ -17,6 +17,21 @@ python3 tools/convert_sdk_quanta_x3_to_lerobot.py \
   --input-dir collected_data --output-dir lerobot_data --repo-id local/quanta_x3
 ```
 
+Timed X1 and X3 recordings in the Python V2 example start once every camera has
+decoded a picture. For example, `--non-interactive --episodes 1 --duration 5 --target-hz 30`
+produces 150 frames. Playback lasts 5 seconds and the first and last timestamps
+are 149/30 seconds apart. Allow extra time for warm-up, draining and encoding.
+In `episode.json`, `camera_timestamps` lists the source time of each selected
+picture per camera. Recording fails if any camera lacks full coverage or its
+nearest picture lies more than one output period away.
+
+The converter accepts X3 only and checks frame intervals by default. For older
+recordings, add `--split-on-gaps` to both commands to start a new episode after
+each long interval. This keeps the images and source timestamps, uses the last
+state before each gap as its terminal action, and records exclusive segment end
+indices in `meta/sdk_conversion.json`. Duplicate, decreasing and too closely
+spaced timestamps still fail validation.
+
 Choose a new output directory. Actions are the collector's next-observed-state
 labels, not recorded motion commands. The lift position is in metres; other joint
 positions are in radians. Use `--help` for the available arguments.

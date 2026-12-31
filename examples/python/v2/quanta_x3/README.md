@@ -5,6 +5,8 @@
 `lidar_points.py` 和本地测试音生成器 `audio_pattern.py`。
 腰部入口由 `lift_control.py` 重命名，使用 `robot.waist`。
 
+三指灵巧手的关节控制与相机示例位于 [twindex-3f/](twindex-3f/)，运行命令见 [TwinDEX 3F](../TWINDEX_3F.md)。
+
 ## 三维雷达点云
 
 `lidar_points.py` 只读取 Quanta X3 的雷达点云，调用

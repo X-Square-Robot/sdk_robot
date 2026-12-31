@@ -4,8 +4,6 @@
 
 #include <algorithm>
 #include <chrono>
-#include <atomic>
-#include <csignal>
 #include <cmath>
 #include <iostream>
 #include <limits>
@@ -14,11 +12,6 @@
 using x2robot::sdk::Robot;
 using x2robot::sdk::SdkResult;
 using LaserScan = ::sensor_msgs::LaserScan;
-
-namespace {
-std::atomic_bool stop{false};
-void signal_handler(int signal) { x2robot::examples::RequestExitOnCtrlC(signal); }
-}
 
 template <typename T>
 bool check(const SdkResult<T>& result, const char* operation) {
@@ -62,7 +55,6 @@ void Display(const LaserScan& scan) {
 }
 
 int main(int argc, char** argv) {
-  std::signal(SIGINT, signal_handler);
   const std::string address = argc > 1 ? argv[1] : "127.0.0.1:55051";
   const std::string action = argc > 2 ? argv[2] : "single";
   auto connected = Robot::Create(address, true);
@@ -97,8 +89,9 @@ int main(int argc, char** argv) {
     ok = check(opened, "Radar.GetLaserScanStream");
     if (ok) {
       auto stream = std::move(opened.Value());
-      while (!stop) {
+      while (!x2robot::examples::ExitRequestedBySignal()) {
         auto scan = stream->Read(std::chrono::seconds{2});
+        if (x2robot::examples::InterruptedDuringRead(scan)) break;
         if (!scan.Ok()) { ok = check(scan, "Radar stream read"); break; }
         Display(scan.Value()); std::cout << std::string(80, '-') << '\n';
       }

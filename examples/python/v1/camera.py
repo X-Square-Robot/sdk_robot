@@ -180,32 +180,64 @@ def _iter_stream_with_idle_timeout(stream_fn, idle_timeout: float):
     frames: "queue.Queue" = queue.Queue(maxsize=16)
     sentinel = object()
     holder = {}
+    stop = threading.Event()
+
+    def cancel_stream():
+        # Either the consumer or a late stream startup can own cancellation.
+        cancel = getattr(holder.pop("stream", None), "cancel", None)
+        if callable(cancel):
+            cancel()
+
+    def enqueue(item):
+        # The display may have stopped draining a full queue.
+        while not stop.is_set():
+            try:
+                frames.put(item, timeout=0.05)
+                return
+            except queue.Full:
+                continue
 
     def worker():
         try:
-            for item in stream_fn():
-                frames.put(item)
+            stream = stream_fn()
+            holder["stream"] = stream
+            if stop.is_set():  # Startup finished after the idle timeout.
+                cancel_stream()
+                return
+            for item in stream:
+                if stop.is_set():
+                    break
+                enqueue(item)
         except Exception as e:  # noqa: BLE001 — handled/reported on the main thread
             holder["error"] = e
         finally:
-            frames.put(sentinel)
+            enqueue(sentinel)
 
-    thread = threading.Thread(target=worker, daemon=True)
-    thread.start()
-
-    while True:
+    thread = threading.Thread(target=worker)
+    try:
+        thread.start()
+        while True:
+            try:
+                item = frames.get(timeout=idle_timeout)
+            except queue.Empty:
+                raise TimeoutError(
+                    f"no stream data received for {idle_timeout:.0f}s "
+                    "(camera not publishing?)"
+                )
+            if item is sentinel:
+                if "error" in holder:
+                    raise holder["error"]
+                return
+            yield item
+    finally:
+        stop.set()
         try:
-            item = frames.get(timeout=idle_timeout)
-        except queue.Empty:
-            raise TimeoutError(
-                f"no stream data received for {idle_timeout:.0f}s "
-                "(camera not publishing?)"
-            )
-        if item is sentinel:
-            if "error" in holder:
-                raise holder["error"]
-            return
-        yield item
+            cancel_stream()
+        finally:
+            # Opening the stream already has a first-frame deadline. If interrupted
+            # before it returns, let the worker cancel the late handle before Python exits.
+            if thread.ident is not None:
+                thread.join()
 
 
 def display_video_stream(stream_fn, label: str, idle_timeout: float = 8.0):
@@ -214,8 +246,9 @@ def display_video_stream(stream_fn, label: str, idle_timeout: float = 8.0):
     video_decoder = H26xStreamDecoder()
     shown = False
     waited_for_keyframe = False
+    frames = _iter_stream_with_idle_timeout(stream_fn, idle_timeout)
     try:
-        for image in _iter_stream_with_idle_timeout(stream_fn, idle_timeout):
+        for image in frames:
             if not image or not image.data:
                 continue
             image_bytes = bytes(image.data)
@@ -243,6 +276,8 @@ def display_video_stream(stream_fn, label: str, idle_timeout: float = 8.0):
         print(f"Warning: {e}")
     except grpc.RpcError as e:
         print(f"Stream error: {e.code().name}: {e.details()}")
+    finally:
+        frames.close()
 
 
 def _probe_video_stream(stream_fn, label: str, idle_timeout: float = 3.0) -> bool:
@@ -289,7 +324,7 @@ app = typer.Typer(help="A CLI to interact with the robot's cameras and display i
 @app.command()
 def head(
     action: Annotated[HeadAction, typer.Argument(help="The action to perform with the head camera.")],
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
 ):
     robot = connect(f"x2://{server}")
     print(f"Connected to robot. Action: '{action.value}' on head camera.")
@@ -385,7 +420,7 @@ def _arm_command(cam, arm_label: str, action: ArmAction):
 @app.command()
 def left_arm(
     action: Annotated[ArmAction, typer.Argument(help="The action to perform.")],
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
 ):
     robot = connect(f"x2://{server}")
     print(f"Connected to robot. Action: '{action.value}' on left arm camera.")
@@ -395,7 +430,7 @@ def left_arm(
 @app.command()
 def right_arm(
     action: Annotated[ArmAction, typer.Argument(help="The action to perform.")],
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
 ):
     robot = connect(f"x2://{server}")
     print(f"Connected to robot. Action: '{action.value}' on right arm camera.")
@@ -421,7 +456,7 @@ def _all_captures(robot):
 
 @app.command("all")
 def all_cameras(
-    server: Annotated[str, typer.Option(help="Server address")] = "localhost:50051",
+    server: Annotated[str, typer.Option(help="Server address")] = "localhost:55051",
     save_dir: Annotated[Optional[str], typer.Option(help="If set, decodable frames are written here as PNG.")] = None,
     show: Annotated[bool, typer.Option(help="Display each decodable frame in a window.")] = False,
 ):

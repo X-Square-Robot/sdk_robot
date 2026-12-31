@@ -10,7 +10,7 @@ python check_connect.py --server 127.0.0.1:55051
 python navigation.py list --server 127.0.0.1:55051
 ```
 
-The old call signatures remain unchanged. Explicitly select SDK2 port `55051`, instead of the historical `50051` shown below; use the reachable SDK2 address or an SSH-forwarded port for remote access.
+The v1-compatible examples use SDK2 port `55051` by default. Use `--server HOST:PORT` to connect to a remote server or an SSH-forwarded port.
 
 These requirements only install Python packages. Camera windows also need a desktop/X11 display (or Xvfb), plus OpenCV's libGL/GLib dependencies. Collection video export requires the system `ffmpeg` executable. Control examples may switch modes and cause large motions; never run them unattended on real hardware.
 
@@ -36,35 +36,35 @@ These requirements only install Python packages. Camera windows also need a desk
 
 ```bash
 # Read every camera on the robot (one frame each); optionally save/show decodable frames
-python3 camera.py all --server 192.168.10.1:50051
-python3 camera.py all --server 192.168.10.1:50051 --save-dir ./snapshots --show
+python3 camera.py all --server 192.168.10.1:55051
+python3 camera.py all --server 192.168.10.1:55051 --save-dir ./snapshots --show
 
 # Head RGB image
-python3 camera.py head rgb-image --server 192.168.10.1:50051
+python3 camera.py head rgb-image --server 192.168.10.1:55051
 
 # Head camera depth map
-python3 camera.py head depth-image --server 192.168.10.1:50051
+python3 camera.py head depth-image --server 192.168.10.1:55051
 
 # Head left / right eye image (binocular configuration)
-python3 camera.py head left-eye-image --server 192.168.10.1:50051
-python3 camera.py head right-eye-image --server 192.168.10.1:50051
+python3 camera.py head left-eye-image --server 192.168.10.1:55051
+python3 camera.py head right-eye-image --server 192.168.10.1:55051
 
 # Head RGB / depth / eye streams
-python3 camera.py head rgb-stream --server 192.168.10.1:50051
-python3 camera.py head depth-stream --server 192.168.10.1:50051
-python3 camera.py head left-eye-stream --server 192.168.10.1:50051
+python3 camera.py head rgb-stream --server 192.168.10.1:55051
+python3 camera.py head depth-stream --server 192.168.10.1:55051
+python3 camera.py head left-eye-stream --server 192.168.10.1:55051
 
 # Left arm wrist single image / stream
-python3 camera.py left-arm raw-image --server 192.168.10.1:50051
-python3 camera.py left-arm stream --server 192.168.10.1:50051
+python3 camera.py left-arm raw-image --server 192.168.10.1:55051
+python3 camera.py left-arm stream --server 192.168.10.1:55051
 
 # Left arm elbow single image / stream (binocular configuration)
-python3 camera.py left-arm elbow-image --server 192.168.10.1:50051
-python3 camera.py left-arm elbow-stream --server 192.168.10.1:50051
+python3 camera.py left-arm elbow-image --server 192.168.10.1:55051
+python3 camera.py left-arm elbow-stream --server 192.168.10.1:55051
 
 # Right arm works the same way
-python3 camera.py right-arm raw-image --server 192.168.10.1:50051
-python3 camera.py right-arm elbow-image --server 192.168.10.1:50051
+python3 camera.py right-arm raw-image --server 192.168.10.1:55051
+python3 camera.py right-arm elbow-image --server 192.168.10.1:55051
 ```
 
 ---
@@ -86,9 +86,9 @@ For Quanta_X1 and Quanta_X2, Do not support DeskTop
 
 ```bash
 # Keyboard control
-python3 chassis_control.py --server 192.168.10.1:50051 --control_mode keyboard
+python3 chassis_control.py --server 192.168.10.1:55051 --control_mode keyboard
 # Map control, will automatically circle to build map
-python3 chassis_control.py --server 192.168.10.1:50051 --control_mode map
+python3 chassis_control.py --server 192.168.10.1:55051 --control_mode map
 ```
 
 > **Note:** While the robot is charging, chassis movement APIs (including `move_by_velocity()` and the keyboard/map controls in this example) cannot move the robot.
@@ -104,7 +104,7 @@ python3 chassis_control.py --server 192.168.10.1:50051 --control_mode map
 **Usage:**
 
 ```bash
-python check_connect.py --server 192.168.10.1:50051
+python check_connect.py --server 192.168.10.1:55051
 ```
 
 ---
@@ -124,11 +124,13 @@ python check_connect.py --server 192.168.10.1:50051
 **Scripts:**
 
 - `examples/desktop/master_arm_control.py`
-  - Default server: `192.168.10.1:50051`
-  - Default model: `desktop`
-- `examples/quanta_x1/master_arm_control.py`
-  - Default server: `192.168.10.1:50051`
+  - Default server: `192.168.10.1:55051`
   - Default model: `auto`
+- `examples/quanta_x1/master_arm_control.py`
+  - Default server: `192.168.10.1:55051`
+  - Default model: `auto`
+
+The SDK detects the connected model by default. To select it explicitly, use `quanta_x1_master` for a standalone MasterArm stand, `quanta_x1` for a Quanta X1 robot, or `desktop` for Desktop. Set `--model auto` to use discovery even when `X2ROBOT_MODEL` is set.
 
 **Usage:**
 
@@ -156,7 +158,7 @@ python3 desktop/master_arm_control.py \
 
 # Desktop: move right MasterArm to an explicit end pose
 python3 desktop/master_arm_control.py \
-  --server 192.168.10.1:50051 \
+  --server 192.168.10.1:55051 \
   --arm right \
   --action move \
   --mode end-pose \
@@ -165,15 +167,15 @@ python3 desktop/master_arm_control.py \
 
 # Quanta X1: read left MasterArm
 python3 quanta_x1/master_arm_control.py \
-  --server 192.168.10.1:50051 \
-  --model quanta_x1 \
+  --server 192.168.10.1:55051 \
+  --model auto \
   --arm left \
   --action read
 
 # Quanta X1: move left MasterArm end pose z by 2cm, then return
 python3 quanta_x1/master_arm_control.py \
-  --server 192.168.10.1:50051 \
-  --model quanta_x1 \
+  --server 192.168.10.1:55051 \
+  --model auto \
   --arm left \
   --action move \
   --mode end-pose \
@@ -198,13 +200,13 @@ The script first sets the robot work mode to SDK, then executes the specified ac
 
 ```bash
 # Emergency stop
-python3 robot_control.py --action stop --server 192.168.10.1:50051
+python3 robot_control.py --action stop --server 192.168.10.1:55051
 
 # Recover from emergency stop
-python3 robot_control.py --action recover --server 192.168.10.1:50051
+python3 robot_control.py --action recover --server 192.168.10.1:55051
 
 # Homing (default action)
-python3 robot_control.py --action homing --server 192.168.10.1:50051
+python3 robot_control.py --action homing --server 192.168.10.1:55051
 ```
 
 ---
@@ -220,7 +222,7 @@ python3 robot_control.py --action homing --server 192.168.10.1:50051
 **Usage:**
 
 ```bash
-python3 robot_status.py --server 192.168.10.1:50051
+python3 robot_status.py --server 192.168.10.1:55051
 ```
 
 **API example:**
@@ -228,7 +230,7 @@ python3 robot_status.py --server 192.168.10.1:50051
 ```python
 from x2robot import connect
 
-robot = connect("x2://192.168.10.1:50051")
+robot = connect("x2://192.168.10.1:55051")
 
 # Query all status fields
 result = robot.get_robot_status()
@@ -263,7 +265,7 @@ from x2robot import connect
 from x2robot.action_data_collection import DataCollector
 from x2robot.collection_config import CollectionConfigPresets
 
-robot = connect("x2://192.168.10.1:50051")
+robot = connect("x2://192.168.10.1:55051")
 
 # Use preset configuration
 collector = DataCollector(
@@ -289,14 +291,18 @@ This script demonstrates how to use DataCollector to collect robot data, collete
 **Functions:**
 
 - `create_collection_config_for_quanta_x1()`
-- `create_collection_config_for_quanta_x2()`
+- `create_collection_config_for_quanta_x2(robot)`
 - `create_collection_config_for_desktop()`
 
 **Usage:**
 
 ```bash
-python3 data_collection_example.py  # server address, e.g., localhost:50051
+python3 data_collection_example.py  # server address, e.g., localhost:55051
 ```
+
+On CX002 the example probes each gripper separately. It records C grippers as positions and G grippers as joint states.
+
+Stream collection aligns samples using the message’s `header.stamp`. For missing or zero stamps, it uses local receipt time for the affected sample, warns once per stream per recording, and lists affected streams in `receipt_time_fallback_streams` in `episode.json`. Receipt time includes transport delay and requires synchronized client and device clocks.
 
 ---
 
@@ -321,7 +327,7 @@ Supports two replay modes:
 **Usage:**
 
 ```bash
-python3 data_replay_example.py ./collected_data/episode_0000/ --server 192.168.10.1:50051 --mode end_pose
+python3 data_replay_example.py ./collected_data/episode_0000/ --server 192.168.10.1:55051 --mode end_pose
 ```
 
 ---
@@ -339,9 +345,9 @@ For Quanta_X1 and Quanta_X2, Do not support DeskTop
 
 ```bash
 # Single read
-python3 depth_points.py --action single --server 192.168.10.1:50051
+python3 depth_points.py --action single --server 192.168.10.1:55051
 # Stream read
-python3 depth_points.py --action stream --server 192.168.10.1:50051
+python3 depth_points.py --action stream --server 192.168.10.1:55051
 ```
 
 ---
@@ -359,9 +365,9 @@ For Quanta_X1 and Quanta_X2, Do not support DeskTop
 
 ```bash
 # Get head joint motor state data stream
-python3 head_control.py --action stream --server 192.168.10.1:50051
+python3 head_control.py --action stream --server 192.168.10.1:55051
 # Control head movement
-python3 head_control.py --action move --server 192.168.10.1:50051
+python3 head_control.py --action move --server 192.168.10.1:55051
 ```
 
 ---
@@ -380,9 +386,9 @@ For Quanta_X1 and Quanta_X2, Do not support DeskTop
 
 ```bash
 # Get single data
-python3 imu.py --action single --server 192.168.10.1:50051
+python3 imu.py --action single --server 192.168.10.1:55051
 # Continuous stream
-python3 imu.py --action stream --server 192.168.10.1:50051
+python3 imu.py --action stream --server 192.168.10.1:55051
 ```
 
 ---
@@ -403,14 +409,14 @@ Quanta X1 Arm Control Example, do not use this example for other models
 
 ```bash
 # Control left arm by end pose mode
-python3 quanta_x1/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm left
+python3 quanta_x1/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm left
 # Control right arm by joint angles
-python3 quanta_x1/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm right
+python3 quanta_x1/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm right
 
 # Get left arm joint state stream
-python3 quanta_x1/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm left --action stream
+python3 quanta_x1/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm left --action stream
 # Get right arm end pose stream
-python3 quanta_x1/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm right --action stream
+python3 quanta_x1/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm right --action stream
 ```
 
 ---
@@ -428,9 +434,9 @@ Quanta_X1 Gripper Control Example, Do not use this example in other model
 
 ```bash
 # Get left gripper joint states
-python3 quanta_x1/gripper_control.py --action stream --server 192.168.10.1:50051 --gripper left
+python3 quanta_x1/gripper_control.py --action stream --server 192.168.10.1:55051 --gripper left
 # Control left gripper
-python3 quanta_x1/gripper_control.py --action move --server 192.168.10.1:50051 --gripper left
+python3 quanta_x1/gripper_control.py --action move --server 192.168.10.1:55051 --gripper left
 ```
 
 ---
@@ -448,12 +454,12 @@ Quanta_X1 Lift Control Example, do not use this example for other models
 
 ```bash
 # Move up 0.05m
-python3 quanta_x1/lift_control.py --server 192.168.10.1:50051 --action move --direction up
+python3 quanta_x1/lift_control.py --server 192.168.10.1:55051 --action move --direction up
 # Move down 0.1m
-python3 quanta_x1/lift_control.py --server 192.168.10.1:50051 --action move --direction down --distance 0.1
+python3 quanta_x1/lift_control.py --server 192.168.10.1:55051 --action move --direction down --distance 0.1
 
 # Get joint state stream
-python3 quanta_x1/lift_control.py --server 192.168.10.1:50051 --action stream
+python3 quanta_x1/lift_control.py --server 192.168.10.1:55051 --action stream
 ```
 
 ---
@@ -474,14 +480,14 @@ Quanta X2 Arm Control Example, do not use this example for other models
 
 ```bash
 # Control left arm by end pose mode
-python3 quanta_x2/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm left
+python3 quanta_x2/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm left
 # Control right arm by joint angles
-python3 quanta_x2/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm right
+python3 quanta_x2/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm right
 
 # Get left arm joint state stream
-python3 quanta_x2/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm left --action stream
+python3 quanta_x2/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm left --action stream
 # Get right arm end pose stream
-python3 quanta_x2/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm right --action stream
+python3 quanta_x2/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm right --action stream
 ```
 
 ---
@@ -506,13 +512,13 @@ Specify with `--gripper-type`, default is `g`.
 
 ```bash
 # Get left gripper joint states
-python3 quanta_x2/gripper_control.py --action stream --server 192.168.10.1:50051 --gripper left
+python3 quanta_x2/gripper_control.py --action stream --server 192.168.10.1:55051 --gripper left
 
 # Control left gripper (default: G gripper, range 0.0~1.89)
-python3 quanta_x2/gripper_control.py --action move --server 192.168.10.1:50051 --gripper left
+python3 quanta_x2/gripper_control.py --action move --server 192.168.10.1:55051 --gripper left
 
 # Control left gripper (C gripper, range 0.0~25.2)
-python3 quanta_x2/gripper_control.py --action move --server 192.168.10.1:50051 --gripper left --gripper-type c
+python3 quanta_x2/gripper_control.py --action move --server 192.168.10.1:55051 --gripper left --gripper-type c
 ```
 
 ---
@@ -530,7 +536,7 @@ Quanta X2 Waist Control Example, do not use this example for other models
 
 ```bash
 # Waist does not support end pose control
-python3 quanta_x2/waist_control.py --server 192.168.10.1:50051 --mode joint_pos
+python3 quanta_x2/waist_control.py --server 192.168.10.1:55051 --mode joint_pos
 ```
 
 ---
@@ -547,9 +553,9 @@ For Quanta_X1 and Quanta_X2, Do not support DeskTop
 
 ```bash
 # Single read
-python3 radar.py --server 192.168.10.1:50051 --action single
+python3 radar.py --server 192.168.10.1:55051 --action single
 # Continuous stream
-python3 radar.py --server 192.168.10.1:50051 --action stream
+python3 radar.py --server 192.168.10.1:55051 --action stream
 ```
 
 ---
@@ -563,7 +569,7 @@ System Information Example (version, CPU usage, memory usage, etc.)
 **Usage:**
 
 ```bash
-python3 system.py --server 192.168.10.1:50051
+python3 system.py --server 192.168.10.1:55051
 ```
 
 ---
@@ -581,16 +587,16 @@ For Quanta_X1 and Quanta_X2, Do not support DeskTop
 
 ```bash
 # Single read single sensor
-python3 tof.py --action sensor-1 --server 192.168.10.1:50051
+python3 tof.py --action sensor-1 --server 192.168.10.1:55051
 
 # Single read all sensors
-python3 tof.py --action both --server 192.168.10.1:50051
+python3 tof.py --action both --server 192.168.10.1:55051
 
 # Stream read single sensor
-python3 tof.py --action sensor-1-stream --server 192.168.10.1:50051
+python3 tof.py --action sensor-1-stream --server 192.168.10.1:55051
 
 # Stream read all sensors
-python3 tof.py --action both-stream --server 192.168.10.1:50051
+python3 tof.py --action both-stream --server 192.168.10.1:55051
 ```
 
 ---
@@ -608,16 +614,16 @@ For Quanta_X1 and Quanta_X2, Do not support DeskTop
 
 ```bash
 # Single read single sensor
-python3 ultrasonic.py --action sensor-1 --server 192.168.10.1:50051
+python3 ultrasonic.py --action sensor-1 --server 192.168.10.1:55051
 
 # Single read all sensors
-python3 ultrasonic.py --action all --server 192.168.10.1:50051
+python3 ultrasonic.py --action all --server 192.168.10.1:55051
 
 # Stream read single sensor
-python3 ultrasonic.py --action sensor-1-stream --server 192.168.10.1:50051
+python3 ultrasonic.py --action sensor-1-stream --server 192.168.10.1:55051
 
 # Stream read all sensors
-python3 ultrasonic.py --action all-stream --server 192.168.10.1:50051
+python3 ultrasonic.py --action all-stream --server 192.168.10.1:55051
 ```
 
 ---
@@ -638,14 +644,14 @@ Desktop Arm Control Example, do not use this example for other models
 
 ```bash
 # Control left arm by end pose mode
-python3 desktop/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm left
+python3 desktop/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm left
 # Control right arm by joint angles
-python3 desktop/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm right
+python3 desktop/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm right
 
 # Get left arm joint state stream
-python3 desktop/arm_control.py --server 192.168.10.1:50051 --mode joint_pos --arm left --action stream
+python3 desktop/arm_control.py --server 192.168.10.1:55051 --mode joint_pos --arm left --action stream
 # Get right arm end pose stream
-python3 desktop/arm_control.py --server 192.168.10.1:50051 --mode end_pose --arm right --action stream
+python3 desktop/arm_control.py --server 192.168.10.1:55051 --mode end_pose --arm right --action stream
 ```
 
 ---
@@ -663,9 +669,9 @@ Desktop Gripper Control Example, do not use this example for other models
 
 ```bash
 # Get left gripper joint states
-python3 desktop/gripper_control.py --action stream --server 192.168.10.1:50051 --gripper left
+python3 desktop/gripper_control.py --action stream --server 192.168.10.1:55051 --gripper left
 # Control left gripper
-python3 desktop/gripper_control.py --action move --server 192.168.10.1:50051 --gripper left
+python3 desktop/gripper_control.py --action move --server 192.168.10.1:55051 --gripper left
 ```
 
 ---

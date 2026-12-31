@@ -82,7 +82,13 @@ def read_master_arm(hand, query="all"):
         raise ValueError("query must be all, control-mode, joint-states, end-pose, or gripper-position")
     selected = methods.values() if query == "all" else (methods[query.replace("-", "_")],)
     for name, method in selected:
-        print_message(name, require(method(timeout=3.0), name))
+        result = method(timeout=3.0)
+        if name == "GetControlMode" and not result.is_success:
+            error = result.error or {}
+            if error.get("error_name") == "INVALID_ARGUMENT" and error.get("error_message") == "Control mode is not set":
+                print_message(name, "unset (the server reports no master-arm control mode)")
+                continue
+        print_message(name, require(result, name))
 
 
 def set_master_mode(hand, mode):

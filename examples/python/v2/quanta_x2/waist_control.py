@@ -197,7 +197,7 @@ def restore_idle_mode(robot):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument("--action", choices=("verify", "move", "stream"), default="move")
     parser.add_argument("--mode", choices=("joint_pos", "end_pose"), default="joint_pos")
     parser.add_argument("--seconds", type=float, default=0.0)

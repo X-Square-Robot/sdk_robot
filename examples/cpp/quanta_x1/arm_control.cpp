@@ -5,9 +5,7 @@
 #include "interrupt.hpp"
 #include "sdk_mode_cleanup.hpp"
 
-#include <atomic>
 #include <chrono>
-#include <csignal>
 #include <iostream>
 #include <string>
 #include <thread>
@@ -18,12 +16,10 @@ using x2robot::sdk::SdkResult;
 using namespace std::chrono_literals;
 
 namespace {
-std::atomic_bool stop{false};
 // 轨迹命令的 RPC deadline 不能按本机环回（<1 ms）来设：现场常经交换机/WiFi
 // 访问主控（例如 10.137.20.54 实测往返约 20 ms），10 ms 会让每条命令都报
 // DeadlineExceeded。这里取 500 ms，与 quanta_x2/x3 的手臂示例一致。
 constexpr auto kCommandDeadline = 500ms;
-void signal_handler(int signal) { x2robot::examples::RequestExitOnCtrlC(signal); }
 }
 
 template <typename T>
@@ -93,8 +89,9 @@ bool Run(Arm arm, RobotPtr& robot, const std::string& action,
       if (!check(opened, "Arm.GetEndPoseStream")) return false;
       auto stream = std::move(opened.Value());
       std::cout << "Starting arm end pose streaming (Ctrl+C to stop)...\n";
-      while (!stop) {
+      while (!x2robot::examples::ExitRequestedBySignal()) {
         auto value = stream->Read(2s);
+        if (x2robot::examples::InterruptedDuringRead(value)) break;
         if (!check(value, "Arm stream read")) { ok = false; break; }
         std::cout << "end_pose: " << value.Value().ShortDebugString() << '\n';
       }
@@ -104,8 +101,9 @@ bool Run(Arm arm, RobotPtr& robot, const std::string& action,
     if (!check(opened, "Arm.GetJointStatesStream")) return false;
     auto stream = std::move(opened.Value());
     std::cout << "Starting arm joint states streaming (Ctrl+C to stop)...\n";
-    while (!stop) {
+    while (!x2robot::examples::ExitRequestedBySignal()) {
       auto value = stream->Read(2s);
+      if (x2robot::examples::InterruptedDuringRead(value)) break;
       if (!check(value, "Arm stream read")) { ok = false; break; }
       std::cout << "joint_state: " << value.Value().ShortDebugString() << '\n';
     }
@@ -164,7 +162,6 @@ int main(int argc, char** argv) {
   const std::string side = argc > 2 ? argv[2] : "left";
   const std::string action = argc > 3 ? argv[3] : "move";
   const std::string mode = argc > 4 ? argv[4] : "joint_pos";
-  std::signal(SIGINT, signal_handler);
 
   auto created = Robot::Create(address, true);
   if (!check(created, "Robot.Create")) return 1;

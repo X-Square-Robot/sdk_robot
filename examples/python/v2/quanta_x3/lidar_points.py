@@ -35,7 +35,7 @@ def require_quanta_x3(robot):
 
 def read_single(robot):
     message = require(robot.depth_points.get_lidar_points(timeout=8.0), "DepthPoints.GetLidarPoints")
-    display_depth_points(message, parse_point_cloud2(message))
+    display_depth_points(message)
     return message
 
 
@@ -49,7 +49,7 @@ def read_stream(robot, seconds=None):
         deadline = None if seconds is None else time.monotonic() + max(0.1, seconds)
         for result in stream:
             message = require(result, "DepthPoints.GetLidarPointsStream")
-            display_depth_points(message, parse_point_cloud2(message))
+            display_depth_points(message)
             count += 1
             if deadline is not None and time.monotonic() >= deadline:
                 break

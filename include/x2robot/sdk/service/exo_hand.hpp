@@ -43,18 +43,33 @@ class ExoHand final : public client::detail::GrpcServiceClient<::xr::sdk::v2::Ex
         return this->template ServerStream<::sensor_msgs::JointState, ::xr::sdk::v2::JointStateResult>(request, &Stub::GetRightJointStateStream,
                                                                                                        deadline, "GetRightJointStateStream");
     }
-    SdkResult<ResultStreamHandle<::sensor_msgs::CompressedImage>> GetLeftCameraStream(Deadline deadline = Deadline{3000}) const
+
+    SdkResult<ResultStreamHandle<::sensor_msgs::CompressedImage>> GetLeftPurlicueCameraStream(Deadline deadline = Deadline{3000}) const
     {
         ::google::protobuf::Empty request;
-        return this->template ServerStream<::sensor_msgs::CompressedImage, ::xr::sdk::v2::CompressedImageResult>(request, &Stub::GetLeftCameraStream,
-                                                                                                                 deadline, "GetLeftCameraStream");
+        return this->template ServerStream<::sensor_msgs::CompressedImage, ::xr::sdk::v2::CompressedImageResult>(
+            request, &Stub::GetLeftPurlicueCameraStream, deadline, "GetLeftPurlicueCameraStream");
     }
 
-    SdkResult<ResultStreamHandle<::sensor_msgs::CompressedImage>> GetRightCameraStream(Deadline deadline = Deadline{3000}) const
+    SdkResult<ResultStreamHandle<::sensor_msgs::CompressedImage>> GetRightPurlicueCameraStream(Deadline deadline = Deadline{3000}) const
     {
         ::google::protobuf::Empty request;
-        return this->template ServerStream<::sensor_msgs::CompressedImage, ::xr::sdk::v2::CompressedImageResult>(request, &Stub::GetRightCameraStream,
-                                                                                                                 deadline, "GetRightCameraStream");
+        return this->template ServerStream<::sensor_msgs::CompressedImage, ::xr::sdk::v2::CompressedImageResult>(
+            request, &Stub::GetRightPurlicueCameraStream, deadline, "GetRightPurlicueCameraStream");
+    }
+
+    SdkResult<ResultStreamHandle<::sensor_msgs::CompressedImage>> GetLeftPalmCameraStream(Deadline deadline = Deadline{3000}) const
+    {
+        ::google::protobuf::Empty request;
+        return this->template ServerStream<::sensor_msgs::CompressedImage, ::xr::sdk::v2::CompressedImageResult>(
+            request, &Stub::GetLeftPalmCameraStream, deadline, "GetLeftPalmCameraStream");
+    }
+
+    SdkResult<ResultStreamHandle<::sensor_msgs::CompressedImage>> GetRightPalmCameraStream(Deadline deadline = Deadline{3000}) const
+    {
+        ::google::protobuf::Empty request;
+        return this->template ServerStream<::sensor_msgs::CompressedImage, ::xr::sdk::v2::CompressedImageResult>(
+            request, &Stub::GetRightPalmCameraStream, deadline, "GetRightPalmCameraStream");
     }
 };
 

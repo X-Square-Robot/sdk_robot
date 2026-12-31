@@ -53,7 +53,7 @@ def verify(robot, _model="auto", fields=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="localhost:50051")
+    parser.add_argument("--server", default="localhost:55051")
     parser.add_argument("--fields", nargs="*", help="optional category or category.field filters")
     args = parser.parse_args(argv)
     robot = require(x2robot_sdk.connect(args.server, force_grpc=True), "connect")

@@ -22,6 +22,7 @@
 
 #include <cmath>
 #include <fstream>
+#include <functional>
 #include <limits>
 #include <map>
 #include <optional>
@@ -85,6 +86,11 @@ inline bool IsGripperReplayStream(std::string_view stream)
 
 // Quanta X3 G 夹爪设计范围为 [0, 1.526] rad；向内取 float32 上界，兼容旧服务端的严格比较。
 constexpr double kX3ReplayGripperUpper = 1.525999903678894;
+
+inline std::string GripperPositionStream(const std::string& name)
+{
+    return name.rfind("left_", 0) == 0 ? "left_gripper_position" : "right_gripper_position";
+}
 
 inline float X3ReplayGripperTarget(double value)
 {
@@ -386,14 +392,19 @@ struct ReplayBehavior {
   bool velocity_chassis_tracking{false};
   bool warn_and_continue{false};
   bool recorded_parts_only{false};
+  std::optional<ReplayJointLimits> command_limits;
 };
+
+using SendStartRecord = std::function<void(const ReplayRecord&)>;
+using BeforePlayback = std::function<void(const SendStartRecord&)>;
 
 class EpisodeReplayer {
  public:
   explicit EpisodeReplayer(x2robot::sdk::Robot& robot, ReplayBehavior options = {}) : robot_(robot), options_(options) {}
 
   bool Replay(const ReplayEpisode& episode, std::string mode, double speed = 1.0,
-              std::atomic<bool>* stop = nullptr, double max_lag_ms = 0.0, bool replay_chassis = true) {
+              std::atomic<bool>* stop = nullptr, double max_lag_ms = 0.0, bool replay_chassis = true,
+              const BeforePlayback& before_playback = {}) {
     if (!std::isfinite(speed) || speed <= 0.0) {
       std::cerr << "Replay: speed must be > 0\n";
       return false;
@@ -404,7 +415,8 @@ class EpisodeReplayer {
       return false;
     }
     try {
-      joint_limits_.emplace(robot_.ModelName());
+      if (options_.command_limits) joint_limits_ = options_.command_limits;
+      else joint_limits_.emplace(robot_.ModelName());
       ValidateReplayJointCommands(episode, *joint_limits_, joint_mode);
     } catch (const std::exception& error) {
       std::cerr << "Replay: " << error.what() << '\n';
@@ -489,6 +501,13 @@ class EpisodeReplayer {
       ::xr::sdk::v2::ChassisVelocity velocity;
       return robot_.GetChassisController().SetVelocity(velocity, x2robot::sdk::Deadline{500}).Ok();
     };
+    if (before_playback) {
+      before_playback([&](const ReplayRecord& record) {
+        std::string error;
+        if (Apply(record, joint_mode, &error) != ApplyOutcome::kApplied)
+          throw std::runtime_error("start alignment " + record.stream + ": " + error);
+      });
+    }
     if (synchronized_x3_poses) {
       const bool ok = ReplayX3Poses(episode, timelines, first_ns, last_ns, speed, stop, replay_chassis);
       const bool stopped = stop_chassis();
@@ -655,12 +674,14 @@ class EpisodeReplayer {
       if (error) *error = std::move(message);
       return ApplyOutcome::kFailed;
     };
-    if (robot_.ModelName() == "quanta_x3" && IsGripperReplayStream(record.stream)) {
+    if ((options_.recorded_parts_only || robot_.ModelName() == "quanta_x3") && IsGripperReplayStream(record.stream)) {
       double value = 0.0;
       std::string detail;
       if (!ReadReplayGripper(record, &value, &detail)) return fail(detail);
       ::xr::sdk::v2::GripperPosition command;
-      command.set_position(X3ReplayGripperTarget(value));
+      command.set_position(options_.recorded_parts_only
+          ? joint_limits_->Clamp(GripperPositionStream(record.stream), {value}).front()
+          : X3ReplayGripperTarget(value));
       auto result = record.stream.rfind("left_", 0) == 0
           ? robot_.GetLeftGripperController().SetPosition(command, deadline)
           : robot_.GetRightGripperController().SetPosition(command, deadline);
@@ -770,7 +791,8 @@ class EpisodeReplayer {
         command.set_pitch(static_cast<float>(state.position(0)));
         if (state.position_size() > 1) command.set_yaw(static_cast<float>(state.position(1)));
         auto result = robot_.GetHeadController().SetPose(command, deadline);
-        if (!result.Ok()) return fail(result.ErrorValue().error_message);
+        if (!result.Ok()) return fail(result.ErrorValue().error_message + " pitch=" + std::to_string(command.pitch()) +
+                                      " yaw=" + std::to_string(command.yaw()));
         return ApplyOutcome::kApplied;
       }
       return ApplyOutcome::kIgnored;

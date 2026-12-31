@@ -47,9 +47,8 @@ struct InterruptInstaller {
   InterruptInstaller() { x2robot::examples::InstallGracefulExitOnCtrlC(); }
 };
 
-// Every executable gets this translation unit through sdk_add_example, so even
-// examples without a streaming loop share the same Ctrl+C contract: restore
-// the robot to IDLE, then exit 130.
+// sdk_add_example 为每个程序链接此文件。只读循环检查退出标志，
+// 进入 SDK 模式的示例另行注册清理钩子。
 const InterruptInstaller kInterruptInstaller{};
 
 }  // namespace
